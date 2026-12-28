@@ -15,14 +15,15 @@ import { SkeletonTypeFilters } from "@/components/Skeletons/SkeletonTypeFilters"
 import { TypeFilters } from "@/components/TypeFilters/TypeFilters";
 import { usePokedexData } from "@/hooks/usePokedexData";
 import { useThemeColors } from "@/hooks/useThemedStyles";
+import { PokemonListItem } from "@/types/pokemon";
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { FlatList, Pressable, RefreshControl } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const Separator = () => <Pressable style={{ height: 16 }} />;
+const Separator = () => <View style={{ height: 16 }} />;
 
-const renderItem = ({ item }: { item: any }) => (
+const renderItem = ({ item }: { item: PokemonListItem }) => (
   <Pressable onPress={() => router.push(`/pokemon/${item.id}`)}>
     <PokemonCard pokemon={item} />
   </Pressable>
@@ -35,7 +36,6 @@ export default function PokedexScreen() {
   const {
     dataToRender,
     totalResults,
-    currentCount,
     loading,
     loadingMore,
     refreshing,
@@ -44,30 +44,14 @@ export default function PokedexScreen() {
     canLoadMore,
     searchQuery,
     setSearchQuery,
-    isSearching,
+    filtering,
     selectedTypes,
     handleTypeToggle,
-    hasActiveFilters,
-    indexLoading,
+    clearTypes,
     handleLoadMore,
     onRefresh,
-    refresh,
+    retry,
   } = usePokedexData();
-
-  if (loading && dataToRender.length === 0) {
-    return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <ScreenHeader title="Pokédex" />
-        <SearchBar value="" onChangeText={() => {}} />
-        <SkeletonTypeFilters />
-        <SkeletonList count={8} />
-      </SafeAreaView>
-    );
-  }
-
-  if (error && dataToRender.length === 0) {
-    return <ErrorState error={error} onRetry={refresh} />;
-  }
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -83,29 +67,37 @@ export default function PokedexScreen() {
           <>
             <ScreenHeader title="Pokédex" />
             <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
-            {indexLoading ? (
+            {loading ? (
               <SkeletonTypeFilters />
             ) : (
               <TypeFilters selectedTypes={selectedTypes} onTypeToggle={handleTypeToggle} />
             )}
-            {(isSearching || hasActiveFilters) && dataToRender.length > 0 && (
+            {filtering && dataToRender.length > 0 && (
               <PokedexResultCounter
-                searchQuery={searchQuery}
                 selectedTypes={selectedTypes}
-                isSearching={isSearching}
-                hasActiveFilters={hasActiveFilters}
                 totalResults={totalResults}
-                currentCount={currentCount}
+                onClearTypes={clearTypes}
               />
             )}
           </>
         }
         ListEmptyComponent={() => {
+          if (loading) return <SkeletonList count={8} />;
+          if (error) return <ErrorState error={error} onRetry={retry} />;
           if (isInitialLoading) return <SearchingState />;
-          if ((isSearching || hasActiveFilters) && !isInitialLoading) return <NoResultsState />;
+          if (filtering) {
+            return (
+              <NoResultsState
+                selectedTypes={selectedTypes}
+                onClearTypes={clearTypes}
+                onClearSearch={() => setSearchQuery("")}
+              />
+            );
+          }
           return null;
         }}
         ListFooterComponent={() => {
+          if (error && dataToRender.length > 0) return <ErrorState error={error} onRetry={retry} />;
           if (loadingMore) return <LoadingMoreFooter />;
           if (!canLoadMore && dataToRender.length > 0) return <EndOfListMessage />;
           return null;

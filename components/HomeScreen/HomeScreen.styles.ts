@@ -9,17 +9,21 @@ export const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.background,
       paddingHorizontal: SPACING,
     },
+    content: {
+      flexGrow: 1,
+    },
     sectionLabel: {
       fontSize: 16,
       color: colors.text,
       marginBottom: 14,
     },
     cardsContainer: {
-      flex: 1,
+      flexGrow: 1,
       gap: 14,
     },
     footer: {
       alignItems: "center",
+      paddingTop: 20,
       paddingBottom: 8,
     },
     footerText: {

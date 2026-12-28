@@ -46,8 +46,9 @@ export default function SearchBar({ value, onChangeText }: Props) {
       </Svg>
 
       <TextInput
-        placeholder="Search Pokémon..."
-        placeholderTextColor={colors.textTertiary}
+        accessibilityLabel="Search Pokémon by name or number"
+        placeholder="Name or number"
+        placeholderTextColor={colors.textSecondary}
         value={value}
         onChangeText={onChangeText}
         onFocus={() => setIsFocused(true)}
@@ -62,7 +63,12 @@ export default function SearchBar({ value, onChangeText }: Props) {
 
       {/* Clear Button */}
       {value.length > 0 && (
-        <Pressable onPress={handleClear} style={styles.clearButton} hitSlop={8}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          onPress={handleClear}
+          style={styles.clearButton}
+          hitSlop={8}>
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
             <Circle cx="12" cy="12" r="10" fill={colors.textTertiary} />
             <Path d="M15 9L9 15M9 9L15 15" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
@@ -94,6 +100,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    outlineWidth: 0,
     fontSize: 16,
     fontWeight: "500",
     padding: 0,

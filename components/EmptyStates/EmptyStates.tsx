@@ -1,4 +1,5 @@
 import { useThemeColors } from "@/hooks/useThemedStyles";
+import { SearchX } from "lucide-react-native";
 import { ThemeColors } from "@/utils/themes";
 import { useMemo } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
@@ -43,15 +44,37 @@ export const SearchingState = () => {
   );
 };
 
-export const NoResultsState = () => {
+interface NoResultsProps {
+  selectedTypes: string[];
+  onClearTypes: () => void;
+  onClearSearch: () => void;
+}
+
+export const NoResultsState = ({ selectedTypes, onClearTypes, onClearSearch }: NoResultsProps) => {
   const colors = useThemeColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const filtered = selectedTypes.length > 0;
+  const types = selectedTypes.map((type) => type[0].toUpperCase() + type.slice(1));
 
   return (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emoji}>🔍</Text>
-      <Text style={styles.title}>No Pokémon found</Text>
-      <Text style={styles.message}>Try searching for a different name or number</Text>
+      <View style={styles.searchIcon}>
+        <SearchX size={32} color={colors.textSecondary} />
+      </View>
+      <Text style={styles.title} accessibilityLiveRegion="polite">No Pokémon found</Text>
+      <Text style={styles.message}>
+        {filtered
+          ? `No matches for this search in ${types.join(" or ")}.`
+          : "Try another name or Pokémon number."}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={filtered ? onClearTypes : onClearSearch}
+        style={[styles.button, { backgroundColor: colors.text }]}>
+        <Text style={[styles.buttonText, { color: colors.textInverse }]}>
+          {filtered ? "Search all types" : "Clear search"}
+        </Text>
+      </Pressable>
     </View>
   );
 };
@@ -77,8 +100,14 @@ const createStyles = (colors: ThemeColors) =>
       padding: 32,
     },
     emptyContainer: {
-      paddingVertical: 64,
+      paddingVertical: 40,
       alignItems: "center",
+    },
+    searchIcon: {
+      backgroundColor: colors.inputBackground,
+      borderRadius: 32,
+      padding: 16,
+      marginBottom: 16,
     },
     emoji: {
       fontSize: 64,

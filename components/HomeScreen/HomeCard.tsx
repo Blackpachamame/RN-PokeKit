@@ -2,7 +2,7 @@ import { useThemeColors } from "@/hooks/useThemedStyles";
 import { ThemeColors } from "@/utils/themes";
 import { LucideIcon } from "lucide-react-native";
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 interface HomeCardProps {
   title: string;
@@ -24,10 +24,15 @@ export function HomeCard({
   badge,
 }: HomeCardProps) {
   const colors = useThemeColors();
+  const { width, height } = useWindowDimensions();
+  const compact = width < 360 || height < 600;
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.card, compact && styles.compactCard, pressed && styles.pressed]}
+      onPress={onPress}>
       <View style={[styles.iconBox, { backgroundColor: iconBackground }]}>
         <Icon size={26} color={iconColor} strokeWidth={2.5} />
       </View>
@@ -55,6 +60,13 @@ const createStyles = (colors: ThemeColors) =>
       gap: 16,
       borderWidth: 1,
       borderColor: colors.cardBorder,
+    },
+    compactCard: {
+      padding: 12,
+      gap: 12,
+    },
+    pressed: {
+      backgroundColor: colors.backgroundSecondary,
     },
     iconBox: {
       width: 52,
