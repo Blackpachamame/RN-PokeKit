@@ -58,7 +58,7 @@ export const createStyles = (colors: ThemeColors) =>
       top: ringTop,
     },
     emptySlot: { width: "100%", flexGrow: 1, alignItems: "center", paddingTop: ringTop, gap: 4 },
-    searchIcon: { height: ringSize, alignItems: "center", justifyContent: "center" },
+    ringContent: { height: ringSize, alignItems: "center", justifyContent: "center" },
     avatar: { height: 114, width: "92%", marginTop: 10 },
     number: {
       fontWeight: "700",

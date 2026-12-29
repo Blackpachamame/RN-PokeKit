@@ -60,14 +60,21 @@ export function PokemonSelector({
             </Pressable>
           </>
         ) : loading ? (
-          <ActivityIndicator color={color} size="large" accessibilityLabel="Loading Pokémon" />
+          <View style={styles.emptySlot}>
+            <ActivityIndicator
+              style={styles.ringContent}
+              color={color}
+              size="large"
+              accessibilityLabel="Loading Pokémon"
+            />
+          </View>
         ) : (
           <Pressable
             onPress={() => input.current?.focus()}
             accessibilityRole="button"
             accessibilityLabel={"Choose Pokémon " + side}
             style={styles.emptySlot}>
-            <View style={styles.searchIcon}>
+            <View style={styles.ringContent}>
               <Search size={32} color={color} strokeWidth={2.5} />
             </View>
             <Text style={[styles.placeholderName, { color: colors.text }]}>
