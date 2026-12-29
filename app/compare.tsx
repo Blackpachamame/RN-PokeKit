@@ -1,138 +1,151 @@
+import { createStyles, useSides } from "@/components/CompareScreen/CompareScreen.styles";
 import { CompareStats } from "@/components/CompareScreen/CompareStats";
 import { CompareWeaknesses } from "@/components/CompareScreen/CompareWeaknesses";
 import { PokemonSelector } from "@/components/CompareScreen/PokemonSelector";
 import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
-import { useCompare } from "@/hooks/useCompare";
+import { CompareSlot, useCompare } from "@/hooks/useCompare";
 import { useThemeColors } from "@/hooks/useThemedStyles";
-import { SPACING } from "@/utils/constants";
-import { ThemeColors } from "@/utils/themes";
-import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { pokemonArtwork } from "@/services/pokeapi";
+import { Image } from "expo-image";
+import { ChevronRight } from "lucide-react-native";
+import { useState } from "react";
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+const pairs = [
+  [
+    { id: 7, name: "Squirtle" },
+    { id: 4, name: "Charmander" },
+  ],
+  [
+    { id: 25, name: "Pikachu" },
+    { id: 133, name: "Eevee" },
+  ],
+  [
+    { id: 150, name: "Mewtwo" },
+    { id: 151, name: "Mew" },
+  ],
+];
 
 export default function CompareScreen() {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-
-  const {
-    queryA,
-    setQueryA,
-    queryB,
-    setQueryB,
-    resultsA,
-    resultsB,
-    pokemonA,
-    pokemonB,
-    loadingA,
-    loadingB,
-    selectPokemon,
-    clearSlot,
-  } = useCompare();
-
-  const bothSelected = pokemonA !== null && pokemonB !== null;
+  const styles = createStyles(colors);
+  const sides = useSides();
+  const { a, b, loading, error, retry } = useCompare();
+  const [active, setActive] = useState<CompareSlot>("a");
+  const selected = active === "a" ? a : b;
+  const choose = (id: number) => {
+    Keyboard.dismiss();
+    selected.select(id);
+    setActive(active === "a" ? "b" : "a");
+  };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}>
         <ScreenHeader title="Compare" />
-
-        {/* Slot A */}
-        <PokemonSelector
-          slot="a"
-          query={queryA}
-          onChangeQuery={setQueryA}
-          results={resultsA}
-          selected={pokemonA}
-          loading={loadingA}
-          onSelect={(id) => selectPokemon("a", id)}
-          onClear={() => clearSlot("a")}
-        />
-
-        {/* VS divider */}
-        <View style={styles.vsDivider}>
-          <View style={styles.vsLine} />
-          <Text style={styles.vsText}>VS</Text>
-          <View style={styles.vsLine} />
+        <View style={styles.matchup}>
+          <PokemonSelector
+            side="A"
+            slot={a}
+            {...sides[0]}
+            active={active === "a" && !!a.query}
+            focus={() => setActive("a")}
+          />
+          <PokemonSelector
+            side="B"
+            slot={b}
+            {...sides[1]}
+            active={active === "b" && !!b.query}
+            focus={() => setActive("b")}
+          />
+          <View style={styles.vs} pointerEvents="none">
+            <Text style={styles.vsText}>VS</Text>
+          </View>
         </View>
-
-        {/* Slot B */}
-        <PokemonSelector
-          slot="b"
-          query={queryB}
-          onChangeQuery={setQueryB}
-          results={resultsB}
-          selected={pokemonB}
-          loading={loadingB}
-          onSelect={(id) => selectPokemon("b", id)}
-          onClear={() => clearSlot("b")}
-        />
-
-        {/* Comparación */}
-        {bothSelected ? (
-          <View style={styles.comparison}>
-            <CompareStats pokemonA={pokemonA} pokemonB={pokemonB} />
-            <CompareWeaknesses pokemonA={pokemonA} pokemonB={pokemonB} />
+        {a.pokemon && b.pokemon ? (
+          <>
+            <CompareStats pokemonA={a.pokemon} pokemonB={b.pokemon} />
+            <CompareWeaknesses pokemonA={a.pokemon} pokemonB={b.pokemon} />
+          </>
+        ) : loading || a.loading || b.loading ? (
+          <ActivityIndicator style={{ marginTop: 25 }} color={colors.textSecondary} />
+        ) : error ? (
+          <Pressable accessibilityRole="button" onPress={retry}>
+            <Text style={styles.hint}>Search unavailable. Tap to retry.</Text>
+          </Pressable>
+        ) : selected.query.trim() && !selected.pokemon ? (
+          <View>
+            {selected.results.length === 0 && (
+              <Text accessibilityLiveRegion="polite" style={styles.hint}>
+                No matches. Try a name or number.
+              </Text>
+            )}
+            {selected.results.map((item) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={"Choose " + item.name + " for " + active.toUpperCase()}
+                key={item.id}
+                onPress={() => choose(item.id)}
+                style={({ pressed }) => [
+                  styles.match,
+                  pressed && { backgroundColor: colors.backgroundTertiary },
+                ]}>
+                <Image
+                  source={item.image ?? pokemonArtwork(item.id)}
+                  style={styles.icon}
+                  contentFit="contain"
+                />
+                <Text style={styles.meta}>#{String(item.id).padStart(4, "0")}</Text>
+                <Text style={[styles.item, { flex: 1 }]}>{item.name}</Text>
+                <ChevronRight size={18} color={colors.textSecondary} />
+              </Pressable>
+            ))}
+          </View>
+        ) : !a.pokemon && !b.pokemon ? (
+          <View>
+            <Text style={styles.hint}>
+              Search by name or number to compare stats and weaknesses.
+            </Text>
+            <Text
+              accessibilityRole="header"
+              style={[styles.heading, { marginTop: 6, marginBottom: 0 }]}>
+              Quick matchups
+            </Text>
+            {pairs.map(([first, second]) => (
+              <Pressable
+                key={first.id}
+                accessibilityRole="button"
+                accessibilityLabel={first.name + " vs " + second.name}
+                style={({ pressed }) => [
+                  styles.match,
+                  pressed && { backgroundColor: colors.backgroundTertiary },
+                ]}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  a.select(first.id);
+                  b.select(second.id);
+                }}>
+                <Image source={pokemonArtwork(first.id)} style={styles.icon} contentFit="contain" />
+                <Text style={[styles.item, { flex: 1, textAlign: "right" }]}>{first.name}</Text>
+                <Text style={styles.meta}>vs</Text>
+                <Text style={[styles.item, { flex: 1 }]}>{second.name}</Text>
+                <Image
+                  source={pokemonArtwork(second.id)}
+                  style={styles.icon}
+                  contentFit="contain"
+                />
+              </Pressable>
+            ))}
           </View>
         ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>
-              {pokemonA || pokemonB
-                ? "Select a second Pokémon to compare"
-                : "Select two Pokémon to compare their stats and weaknesses"}
-            </Text>
-          </View>
+          <Text style={styles.hint}>Select a second Pokémon to compare.</Text>
         )}
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const createStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-      paddingHorizontal: SPACING,
-    },
-    scroll: {
-      flex: 1,
-    },
-    scrollContent: {
-      paddingBottom: 40,
-    },
-    vsDivider: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-      marginVertical: 6,
-    },
-    vsLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: colors.divider,
-    },
-    vsText: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.textTertiary,
-      letterSpacing: 1,
-    },
-    comparison: {
-      marginTop: 16,
-    },
-    emptyState: {
-      marginTop: 40,
-      alignItems: "center",
-      paddingHorizontal: 24,
-    },
-    emptyText: {
-      fontSize: 14,
-      color: colors.textTertiary,
-      textAlign: "center",
-      lineHeight: 22,
-    },
-  });

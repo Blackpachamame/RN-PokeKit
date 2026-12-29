@@ -2,7 +2,6 @@ import { useThemeColors } from "@/hooks/useThemedStyles";
 import { PokemonType } from "@/types/pokemon";
 import { pokemonTypeColors } from "@/utils/pokemonColors";
 import { pokemonTypeIcons } from "@/utils/pokemonTypeIcons";
-import { Check } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { styles } from "./styles";
 
@@ -55,18 +54,22 @@ export function TypeBadge(props: Props) {
       style={[
         styles.chipContainer,
         {
-          backgroundColor: selected ? colors.text : colors.filterBackground,
-          borderColor: selected ? colors.text : colors.border,
+          backgroundColor: selected ? color : colors.filterBackground,
+          borderColor: color,
         },
       ]}>
       <View style={styles.chipContent}>
-        <View style={[styles.typeIcon, { backgroundColor: color }]}>
-          {IconComponent && <IconComponent width={13} height={13} fill="#fff" color="#fff" />}
-        </View>
-        <Text style={[styles.chipText, { color: selected ? colors.textInverse : colors.text }]}>
+        {IconComponent && (
+          <IconComponent
+            width={16}
+            height={16}
+            fill={selected ? "#fff" : color}
+            color={selected ? "#fff" : color}
+          />
+        )}
+        <Text style={[styles.chipText, { color: selected ? "#fff" : colors.textSecondary }]}>
           {type}
         </Text>
-        {selected && <Check size={15} strokeWidth={3} color={colors.textInverse} />}
       </View>
     </Wrapper>
   );

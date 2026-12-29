@@ -1,3 +1,4 @@
+import { useReducedMotion } from "react-native-reanimated";
 import { fetchRandomPokemon } from "@/services/pokeapi";
 import { PokemonListItem } from "@/types/pokemon";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -27,6 +28,7 @@ export function normalize(str: string): string {
 
 // Hook
 export function useGuessGame() {
+  const reduceMotion = useReducedMotion();
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [pokemon, setPokemon] = useState<PokemonListItem | null>(null);
   const [gameState, setGameState] = useState<GameState>("loading");
@@ -63,6 +65,12 @@ export function useGuessGame() {
   }, []);
 
   const animateReveal = useCallback(() => {
+    if (reduceMotion) {
+      revealScale.setValue(1);
+      feedbackOpacity.setValue(1);
+      silhouetteOpacity.setValue(0);
+      return;
+    }
     Animated.parallel([
       Animated.timing(silhouetteOpacity, {
         toValue: 0,
@@ -82,53 +90,60 @@ export function useGuessGame() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, [silhouetteOpacity, revealScale, feedbackOpacity]);
+  }, [silhouetteOpacity, revealScale, feedbackOpacity, reduceMotion]);
 
   const animateShake = useCallback(() => {
+    if (reduceMotion) return;
     shakeAnim.setValue(0);
 
     Animated.sequence([
-      Animated.timing(shakeAnim, { toValue: 15, duration: 40, useNativeDriver: false }),
-      Animated.timing(shakeAnim, { toValue: -15, duration: 40, useNativeDriver: false }),
-      Animated.timing(shakeAnim, { toValue: 10, duration: 40, useNativeDriver: false }),
-      Animated.timing(shakeAnim, { toValue: -10, duration: 40, useNativeDriver: false }),
-      Animated.timing(shakeAnim, { toValue: 0, duration: 40, useNativeDriver: false }),
+      Animated.timing(shakeAnim, { toValue: 15, duration: 40, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -15, duration: 40, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 10, duration: 40, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -10, duration: 40, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 40, useNativeDriver: true }),
     ]).start(() => shakeAnim.setValue(0));
-
-    Animated.timing(feedbackOpacity, {
-      toValue: 1,
-      duration: 200,
-      useNativeDriver: true,
-    }).start();
-  }, [shakeAnim, feedbackOpacity]);
+  }, [shakeAnim, reduceMotion]);
 
   // Cargar pokémon con límite de reintentos
-  const loadPokemon = useCallback(
-    async (diff: Difficulty = difficulty, attempt: number = 0) => {
-      setGameState("loading");
-      setInputValue("");
-      silhouetteOpacity.setValue(1);
-      revealScale.setValue(0.85);
-      feedbackOpacity.setValue(0);
+  const round = useRef<symbol | null>(null);
+  const loadPokemon = useCallback(async () => {
+    const turn = Symbol();
+    round.current = turn;
+    setGameState("loading");
+    setInputValue("");
+    setPokemon(null);
+    shakeAnim.setValue(0);
+    silhouetteOpacity.setValue(1);
+    revealScale.setValue(0.85);
+    feedbackOpacity.setValue(0);
 
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       try {
-        const p = await fetchRandomPokemon(diff);
-        setPokemon(p);
-        setGameState("playing");
+        const next = await fetchRandomPokemon(difficulty);
+        if (turn !== round.current) return;
+        setPokemon(next);
+        return;
       } catch {
-        if (attempt < MAX_RETRIES) {
-          loadPokemon(diff, attempt + 1);
-        } else {
-          setGameState("error");
-        }
+        if (turn !== round.current) return;
       }
-    },
-    [difficulty, silhouetteOpacity, revealScale, feedbackOpacity],
-  );
+    }
+    setGameState("error");
+  }, [difficulty, silhouetteOpacity, revealScale, feedbackOpacity, shakeAnim]);
 
   useEffect(() => {
     loadPokemon();
-  }, []);
+    return () => {
+      round.current = null;
+    };
+  }, [loadPokemon]);
+
+  const handleImageLoad = () => {
+    setGameState((state) => (state === "loading" ? "playing" : state));
+  };
+  const handleImageError = () => {
+    setGameState((state) => (state === "loading" ? "error" : state));
+  };
 
   const handleDifficultyChange = useCallback(
     (diff: Difficulty) => {
@@ -136,9 +151,8 @@ export function useGuessGame() {
       setDifficulty(diff);
       setScore(0);
       setStreak(0);
-      loadPokemon(diff);
     },
-    [difficulty, loadPokemon],
+    [difficulty],
   );
 
   const handleSubmit = useCallback(() => {
@@ -179,11 +193,13 @@ export function useGuessGame() {
   ]);
 
   const handleSkip = useCallback(() => {
+    if (gameState !== "playing") return;
+    Keyboard.dismiss();
     setStreak(0);
     setGameState("wrong");
     setInputValue("");
     animateReveal();
-  }, [animateReveal]);
+  }, [animateReveal, gameState]);
 
   const handleNext = useCallback(() => {
     loadPokemon();
@@ -204,6 +220,8 @@ export function useGuessGame() {
     feedbackOpacity,
     shakeAnim,
     handleDifficultyChange,
+    handleImageLoad,
+    handleImageError,
     handleSubmit,
     handleSkip,
     handleNext,

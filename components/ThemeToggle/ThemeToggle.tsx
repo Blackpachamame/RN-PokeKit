@@ -26,6 +26,8 @@ export function ThemeToggle() {
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"}
       onPress={handlePress}
       style={[styles.button, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Animated.View style={animatedStyle}>

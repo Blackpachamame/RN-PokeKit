@@ -11,15 +11,9 @@ export const createStyles = (colors: ThemeColors) =>
     },
     content: {
       flexGrow: 1,
-    },
-    sectionLabel: {
-      fontSize: 16,
-      color: colors.text,
-      marginBottom: 14,
-    },
-    cardsContainer: {
-      flexGrow: 1,
-      gap: 14,
+      width: "100%",
+      maxWidth: 560,
+      alignSelf: "center",
     },
     footer: {
       alignItems: "center",
@@ -28,7 +22,7 @@ export const createStyles = (colors: ThemeColors) =>
     },
     footerText: {
       fontSize: 12,
-      color: colors.textTertiary,
+      color: colors.textSecondary,
       fontWeight: "500",
     },
   });
