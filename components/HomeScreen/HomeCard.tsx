@@ -10,6 +10,8 @@ import { Landscape } from "./Landscape";
 
 type Destination = "/pokedex" | "/favorites" | "/compare" | "/guess";
 
+const tileArrow = { size: 20, strokeWidth: 2.5, style: { flexShrink: 0 } };
+
 export function HomeMenu({
   favorites,
   onOpen,
@@ -21,6 +23,8 @@ export function HomeMenu({
   const { width, height, fontScale } = useWindowDimensions();
   const compact = height < 690 || width < 350;
   const tall = height >= 780 && width < 480;
+  const tileArt = [s.art, tall && { aspectRatio: 1.1 }, compact && { aspectRatio: 1.4 }];
+  const tileTitle = [s.name, compact && { fontSize: 16 }];
   const dark = useTheme().resolvedTheme === "dark";
   const red = dark ? "#ffa1ad" : "#d02c54";
   const ink = dark ? "#c7e0ff" : "#23479f";
@@ -91,7 +95,7 @@ export function HomeMenu({
             { backgroundColor: "#1c194e" },
             pressed && s.pressed,
           ]}>
-          <View style={[s.art, tall && { aspectRatio: 1.1 }, compact && { aspectRatio: 1.55 }]}>
+          <View style={tileArt}>
             <NightSky />
             <Image
               source={pokemonArtwork(94)}
@@ -104,10 +108,8 @@ export function HomeMenu({
             </Text>
           </View>
           <View style={[s.label, compact && { padding: 9, minHeight: 64 }]}>
-            <Text style={[s.name, s.white, compact && { fontSize: 16 }]}>
-              Who&apos;s That Pokémon?
-            </Text>
-            <ArrowUpRight color="#ffdf86" size={20} strokeWidth={2.5} />
+            <Text style={[tileTitle, s.white]}>Who&apos;s That Pokémon?</Text>
+            <ArrowUpRight color="#ffdf86" {...tileArrow} />
           </View>
         </Pressable>
         <Pressable
@@ -122,9 +124,7 @@ export function HomeMenu({
           ]}>
           <View
             style={[
-              s.art,
-              tall && { aspectRatio: 1.1 },
-              compact && { aspectRatio: 1.4 },
+              tileArt,
               { backgroundColor: dark ? "#773e48" : "#ffbda3" },
             ]}>
             <View style={[s.slash, { backgroundColor: dark ? "#324886" : "#b4d5ff" }]} />
@@ -133,10 +133,10 @@ export function HomeMenu({
           </View>
           <View style={[s.label, compact && { padding: 9, minHeight: 64 }]}>
             <View style={s.copy}>
-              <Text style={[s.name, { color: colors.text }]}>Compare</Text>
-              <Text style={[s.detail, { color: ink }]}>Stats &amp; weaknesses</Text>
+              <Text style={[tileTitle, { color: colors.text }]}>Compare</Text>
+              <Text style={[s.detail, { color: ink, fontSize: 12 }]}>Stats &amp; weaknesses</Text>
             </View>
-            <ArrowUpRight color={ink} size={20} strokeWidth={2.5} />
+            <ArrowUpRight color={ink} {...tileArrow} />
           </View>
         </Pressable>
       </View>
