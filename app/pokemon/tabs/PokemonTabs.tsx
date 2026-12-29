@@ -1,3 +1,4 @@
+import { typeContrast } from "@/utils/typeContrast";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { PokemonTab } from "@/types/pokemon";
 import { BarChart3, Info, LucideIcon, Zap } from "lucide-react-native";
@@ -45,6 +46,7 @@ function TabItem({
   inactiveColor: string;
 }) {
   const { Icon } = tab;
+  const foreground = typeContrast(accentColor);
 
   // Valores animados
   const scale = useSharedValue(isActive ? 1 : 0.8);
@@ -72,7 +74,7 @@ function TabItem({
         easing: Easing.in(Easing.cubic),
       });
     }
-  }, [isActive]);
+  }, [isActive, opacity, scale]);
 
   const animatedBackgroundStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -80,7 +82,12 @@ function TabItem({
   }));
 
   return (
-    <Pressable onPress={onPress} style={styles.tab}>
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={tab.label}
+      accessibilityState={{ selected: isActive }}
+      onPress={onPress}
+      style={styles.tab}>
       <View style={styles.tabContent}>
         {/* Background animado */}
         {isActive && (
@@ -96,13 +103,15 @@ function TabItem({
         {/* Ícono */}
         <Icon
           size={20}
-          color={isActive ? "#fff" : inactiveColor}
+          color={isActive ? foreground : inactiveColor}
           strokeWidth={2.5}
           style={{ zIndex: 2 }}
         />
 
         {/* Label */}
-        {isActive && <Text style={[styles.tabLabel, { zIndex: 2 }]}>{tab.label}</Text>}
+        {isActive && (
+          <Text style={[styles.tabLabel, { zIndex: 2, color: foreground }]}>{tab.label}</Text>
+        )}
       </View>
     </Pressable>
   );

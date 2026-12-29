@@ -28,11 +28,15 @@ export default function AboutTab({ pokemon, currentPokemonId }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.container}>
-        {/* Descripción */}
+        {category && (
+          <Text accessibilityRole="header" style={styles.categoryText}>
+            {category}
+          </Text>
+        )}
         {description && (
-          <View style={styles.descriptionContainer}>
-            <Text style={styles.description}>{description}</Text>
-          </View>
+          <Text style={[styles.description, category && styles.descriptionContainer]}>
+            {description}
+          </Text>
         )}
 
         {/* Pokédex Data Grid */}
@@ -42,15 +46,6 @@ export default function AboutTab({ pokemon, currentPokemonId }: Props) {
             <DataCard label="Height" value={`${(height / 10).toFixed(1)} m`} icon={MoveVertical} />
           </View>
         </View>
-        <View style={styles.separator} />
-
-        {/* Category */}
-        {category && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Category</Text>
-            <Text style={styles.categoryText}>{category}</Text>
-          </View>
-        )}
         <View style={styles.separator} />
 
         {/* Abilities */}
@@ -114,8 +109,15 @@ function DataCard({
     <View style={styles.dataCard}>
       <View>
         <Text style={styles.dataLabel}>{label}</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Icon size={18} color="#64748B" />
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            flexWrap: "wrap",
+            justifyContent: "center",
+          }}>
+          <Icon size={18} color={colors.textSecondary} />
           <Text style={styles.dataValue}>{value}</Text>
         </View>
       </View>

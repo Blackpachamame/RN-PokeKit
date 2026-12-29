@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   text: { fontWeight: "800", textTransform: "capitalize", flexShrink: 1 },
   compareBlock: { minHeight: 40, alignItems: "center", justifyContent: "center", flexGrow: 1 },
   center: { textAlign: "center" },
-  card: { fontSize: 18, fontWeight: "700" },
+  card: { fontSize: 20, lineHeight: 22, letterSpacing: -0.4 },
   header: { fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
   compare: { fontSize: 17, letterSpacing: -0.4 },
   subtitle: { fontSize: 17, lineHeight: 21, fontWeight: "600" },

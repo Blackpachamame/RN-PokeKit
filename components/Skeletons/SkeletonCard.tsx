@@ -78,8 +78,9 @@ SkeletonCard.displayName = "SkeletonCard";
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
-    borderRadius: 16,
-    paddingVertical: 14,
+    borderRadius: 20,
+    minHeight: 136,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     alignItems: "center",
     shadowColor: "#000",
@@ -119,14 +120,15 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   typeBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 62,
+    height: 24,
+    borderRadius: 12,
   },
   imageSkeleton: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: "36%",
+    maxWidth: 132,
+    height: 106,
+    borderRadius: 53,
     flexShrink: 0,
   },
 });

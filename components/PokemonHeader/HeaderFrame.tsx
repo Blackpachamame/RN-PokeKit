@@ -26,8 +26,8 @@ export function HeaderFrame({
       />
       <LinearGradient
         pointerEvents="none"
-        colors={["rgba(13,20,41,0.33)", "rgba(13,20,41,0.22)", "rgba(13,20,41,0)"]}
-        locations={[0, 0.55, 1]}
+        colors={["rgba(13,20,41,0.54)", "rgba(13,20,41,0.38)", "rgba(13,20,41,0)"]}
+        locations={[0, 0.59, 1]}
         style={styles.shade}
       />
       {children}

@@ -4,12 +4,12 @@ import { StyleSheet } from "react-native";
 const createAboutStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     scrollContent: {
-      paddingTop: 32,
+      paddingTop: 18,
       paddingHorizontal: 16,
       paddingBottom: 32,
     },
     container: {
-      gap: 24,
+      gap: 18,
       paddingBottom: 16,
     },
     separator: {
@@ -17,43 +17,25 @@ const createAboutStyles = (colors: ThemeColors) =>
       backgroundColor: colors.divider,
     },
     descriptionContainer: {
-      marginBottom: 8,
+      marginTop: -10,
     },
     description: {
       fontSize: 15,
       lineHeight: 24,
-      color: colors.textSecondary,
-    },
-    dataGrid: { gap: 12 },
-    gridRow: { flexDirection: "row", gap: 12 },
-    dataCard: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
-    dataLabel: {
-      fontSize: 16,
-      fontWeight: "700",
       color: colors.text,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-      marginBottom: 8,
     },
+    dataGrid: { borderRadius: 18, backgroundColor: colors.inputBackground, padding: 14 },
+    gridRow: { flexDirection: "row", gap: 12, flexWrap: "wrap" },
+    dataCard: { flexGrow: 1, flexBasis: 106, alignItems: "center" },
+    dataLabel: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, marginBottom: 4 },
     dataValue: {
       fontSize: 18,
       fontWeight: "700",
       color: colors.text,
     },
     section: { gap: 12 },
-    sectionTitle: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.text,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-    },
-    categoryText: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      textTransform: "capitalize",
-    },
+    sectionTitle: { fontSize: 17, fontWeight: "700", color: colors.text },
+    categoryText: { fontSize: 22, letterSpacing: -0.4, fontWeight: "800", color: colors.text },
     abilitiesText: {
       fontSize: 15,
       fontWeight: "600",

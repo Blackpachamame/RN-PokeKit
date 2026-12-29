@@ -135,7 +135,7 @@ export default function PokemonDetailScreen() {
       <View style={[styles.content, { backgroundColor: colors.background }]}>
         {activeTab === "about" && <AboutTab pokemon={pokemon} currentPokemonId={pokemon.id} />}
         {activeTab === "stats" && <StatsTab stats={pokemon.stats} color={accentColor} />}
-        {activeTab === "moves" && <MovesTab moves={pokemon.moves} />}
+        {activeTab === "moves" && <MovesTab moves={pokemon.moves} color={accentColor} />}
       </View>
     </View>
   );

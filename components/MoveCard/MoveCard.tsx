@@ -1,19 +1,10 @@
-import { useThemeColors } from "@/hooks/useThemedStyles";
+import { typeContrast } from "@/utils/typeContrast";
+import { useThemedStyles } from "@/hooks/useThemedStyles";
+import { PokemonMove } from "@/types/pokemon";
 import { pokemonTypeColors } from "@/utils/pokemonColors";
-import { useMemo } from "react";
+import { pokemonTypeIcons } from "@/utils/pokemonTypeIcons";
 import { Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
 import { createMoveCardStyles } from "./styles";
-
-type Props = {
-  name: string;
-  type: string;
-  category: "physical" | "special" | "status";
-  power: number | null;
-  accuracy: number | null;
-  pp: number;
-  levelLearnedAt: number | null;
-};
 
 export default function MoveCard({
   name,
@@ -23,113 +14,47 @@ export default function MoveCard({
   accuracy,
   pp,
   levelLearnedAt,
-}: Props) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createMoveCardStyles(colors), [colors]);
-  const typeColor = pokemonTypeColors[type as keyof typeof pokemonTypeColors] || "#94A3B8";
-
-  // Formatear nombre (ej: "thunder-punch" → "Thunder Punch")
-  const formattedName = name
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-
-  // Icono según categoría
-  const CategoryIcon = () => {
-    switch (category) {
-      case "physical":
-        return (
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-            <Path
-              d="M13 2L3 14H12L11 22L21 10H12L13 2Z"
-              fill="#F59E0B"
-              stroke="#F59E0B"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        );
-      case "special":
-        return (
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-            <Circle cx={12} cy={12} r={10} fill="#8B5CF6" />
-            <Path
-              d="M12 8V12L15 15"
-              stroke="white"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        );
-      default:
-        return (
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-            <Circle
-              cx={12}
-              cy={12}
-              r={10}
-              stroke="#64748B"
-              strokeWidth={2}
-              fill="none"
-              strokeDasharray="2 2"
-            />
-          </Svg>
-        );
-    }
-  };
+}: PokemonMove) {
+  const styles = useThemedStyles(createMoveCardStyles);
+  const color = pokemonTypeColors[type] ?? "#64748b";
+  const ink = typeContrast(color);
+  const Icon = pokemonTypeIcons[type];
+  const title = name.replace(/-/g, " ");
+  const metrics = [
+    ["Power", power],
+    ["Accuracy", accuracy === null ? null : accuracy + "%"],
+    ["PP", pp],
+  ] as const;
 
   return (
     <View style={styles.card}>
-      {/* Header */}
       <View style={styles.header}>
-        <View style={styles.nameRow}>
-          <Text style={styles.name}>{formattedName}</Text>
-          {levelLearnedAt !== null && (
-            <View style={styles.levelBadge}>
-              <Text style={styles.levelText}>Lv. {levelLearnedAt}</Text>
-            </View>
-          )}
+        <View style={[styles.symbol, { backgroundColor: color }]}>
+          {Icon && <Icon width={20} height={20} color={ink} fill={ink} />}
         </View>
-
-        <View style={styles.typeBadge}>
-          <View style={[styles.typeDot, { backgroundColor: typeColor }]} />
-          <Text style={styles.typeText}>{type}</Text>
+        <View style={styles.identity}>
+          <Text style={styles.name}>{title}</Text>
+          <Text style={styles.category}>
+            {type} · {category}
+          </Text>
         </View>
+        {levelLearnedAt !== null && (
+          <Text style={styles.level} accessibilityLabel={"Learned at level " + levelLearnedAt}>
+            Lv. {levelLearnedAt}
+          </Text>
+        )}
       </View>
-
-      {/* Stats */}
-      <View style={styles.stats}>
-        {/* Category */}
-        <View style={styles.stat}>
-          <CategoryIcon />
-          <Text style={styles.statLabel}>{category}</Text>
-        </View>
-
-        {/* Power */}
-        <View style={styles.stat}>
-          <View style={styles.statIcon}>
-            <Text style={styles.statIconText}>⚡</Text>
+      <View style={styles.metrics}>
+        {metrics.map(([label, value], i) => (
+          <View
+            key={label}
+            accessible
+            accessibilityLabel={label + ", " + (value ?? "not listed")}
+            style={[styles.metric, i !== 0 && styles.divider]}>
+            <Text style={styles.label}>{label}</Text>
+            <Text style={styles.value}>{value ?? "—"}</Text>
           </View>
-          <Text style={styles.statValue}>{power !== null ? power : "—"}</Text>
-        </View>
-
-        {/* Accuracy */}
-        <View style={styles.stat}>
-          <View style={styles.statIcon}>
-            <Text style={styles.statIconText}>🎯</Text>
-          </View>
-          <Text style={styles.statValue}>{accuracy !== null ? `${accuracy}%` : "—"}</Text>
-        </View>
-
-        {/* PP */}
-        <View style={styles.stat}>
-          <View style={styles.statIcon}>
-            <Text style={styles.statIconText}>💫</Text>
-          </View>
-          <Text style={styles.statValue}>{pp}</Text>
-        </View>
+        ))}
       </View>
     </View>
   );

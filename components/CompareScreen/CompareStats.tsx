@@ -1,33 +1,10 @@
+import { axes, point, polygon } from "@/utils/statChart";
 import { ComparePokemon } from "@/hooks/useCompare";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Line, Polygon, Rect } from "react-native-svg";
 import { createStyles, useSides } from "./CompareScreen.styles";
-
-const axes = [
-  ["hp", "HP"],
-  ["attack", "Attack"],
-  ["defense", "Defense"],
-  ["speed", "Speed"],
-  ["special-defense", "Sp. Def"],
-  ["special-attack", "Sp. Atk"],
-];
-
-function point(i: number, fraction: number) {
-  const angle = (i * Math.PI) / 3;
-  const r = 96 * fraction;
-  return { x: 100 + r * Math.sin(angle), y: 100 - r * Math.cos(angle) };
-}
-
-function polygon(values: number[], max: number) {
-  return values
-    .map((v, i) => {
-      const { x, y } = point(i, v / max);
-      return x + "," + y;
-    })
-    .join(" ");
-}
 
 function getValues(pokemon: ComparePokemon) {
   return axes.map(([name]) => pokemon.stats.find((stat) => stat.name === name)?.value);

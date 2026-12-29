@@ -13,8 +13,9 @@ export const styles = StyleSheet.create({
     width: 220,
     height: 220,
     bottom: 0,
-    right: 0,
-    opacity: 0.12,
+    right: 8,
+    opacity: 0.14,
+    transform: [{ rotate: "-18deg" }],
   },
   topRow: {
     flexDirection: "row",
