@@ -14,10 +14,9 @@ export type ComparePokemon = PokemonListItem & {
   stats: PokemonStat[];
 };
 
-function useSlot(index: PokemonListIndex[]) {
+function useSlot(index: PokemonListIndex[], initialId: number | null = null) {
   const [query, setQuery] = useState("");
   const [pokemon, setPokemon] = useState<ComparePokemon | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const term = query.trim().toLowerCase();
   const number = /^#?\d+$/.test(term) ? Number(term.replace("#", "")) : null;
@@ -36,27 +35,48 @@ function useSlot(index: PokemonListIndex[]) {
     }
   }
 
-  const select = async (id: number) => {
+  const [id, setId] = useState<number | null>(null);
+  const loading = id !== null;
+
+  // Expo web hidrata los datos de la URL cuando termina de cargar la ruta.
+  useEffect(() => {
+    if (initialId !== null) setId(initialId);
+  }, [initialId]);
+
+  useEffect(() => {
+    if (id === null) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const [item, weaknesses, stats] = await Promise.all([
+          fetchPokemonByIdLight(id),
+          fetchWeaknessesForTypes(id),
+          fetchPokemonStats(id),
+        ]);
+        if (!active) return;
+        if (item) setPokemon({ ...item, weaknesses, stats });
+        else setError(true);
+      } catch {
+        if (active) setError(true);
+      } finally {
+        if (active) setId(null);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const select = (nextId: number) => {
     if (loading) return;
-    setLoading(true);
-    setError(false);
     setQuery("");
-    try {
-      const [item, weaknesses, stats] = await Promise.all([
-        fetchPokemonByIdLight(id),
-        fetchWeaknessesForTypes(id),
-        fetchPokemonStats(id),
-      ]);
-      if (item) setPokemon({ ...item, weaknesses, stats });
-      else setError(true);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
+    setError(false);
+    setId(nextId);
   };
 
   const clear = () => {
+    setId(null);
     setPokemon(null);
     setQuery("");
     setError(false);
@@ -65,7 +85,7 @@ function useSlot(index: PokemonListIndex[]) {
   return { query, setQuery, results, pokemon, loading, error, select, clear };
 }
 
-export function useCompare() {
+export function useCompare(first: number | null = null) {
   const [index, setIndex] = useState<PokemonListIndex[]>([]);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -88,7 +108,7 @@ export function useCompare() {
     };
   }, [attempt]);
 
-  const a = useSlot(index);
+  const a = useSlot(index, first);
   const b = useSlot(index);
   return { a, b, loading, error: !loading && !index.length, retry: () => setAttempt((v) => v + 1) };
 }

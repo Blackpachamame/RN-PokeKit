@@ -32,10 +32,6 @@ export function NightSky({ revealed = false }: { revealed?: boolean }) {
       colors={revealed ? ["#322979", "#a74cad", "#ff975a"] : ["#191653", "#5233ad", "#ab77f6"]}
       style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%" viewBox="0 0 360 264" preserveAspectRatio="xMidYMid slice">
-        <G fill="none" stroke="#c7bbff" strokeWidth="1.3" opacity=".55">
-          <Path d="M-2 112 L23 92 L64 72 L35 30 L89 39 L111 20 M299 74 L338 25 L363 45 M321 142 L306 188 L344 223" />
-          <Path d="M194 -15 l-51 38 M335 80 l-37 27 M80 160 l-74 56" />
-        </G>
         <Circle cx="180" cy="125" r="111" fill={light} opacity=".09" />
         <Circle
           cx="180"

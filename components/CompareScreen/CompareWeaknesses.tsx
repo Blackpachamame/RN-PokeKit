@@ -5,15 +5,24 @@ import { pokemonTypeIcons } from "@/utils/pokemonTypeIcons";
 import { Text, View } from "react-native";
 import { createStyles, useSides } from "./CompareScreen.styles";
 
-export function TypeLabel({ name }: { name: string }) {
+export function TypeLabel({ name, iconOnly = false }: { name: string; iconOnly?: boolean }) {
   const colors = useThemeColors();
   const Icon = pokemonTypeIcons[name];
   const styles = createStyles(colors);
+  const icon = (
+    <View
+      accessible={iconOnly}
+      accessibilityRole={iconOnly ? "image" : undefined}
+      accessibilityLabel={iconOnly ? name : undefined}
+      style={[styles.typeIcon, { backgroundColor: pokemonTypeColors[name] }]}>
+      {Icon && <Icon width={13} height={13} fill="#fff" color="#fff" />}
+    </View>
+  );
+  if (iconOnly) return icon;
+
   return (
-    <View style={styles.pill}>
-      <View style={[styles.typeIcon, { backgroundColor: pokemonTypeColors[name] }]}>
-        {Icon && <Icon width={13} height={13} fill="#fff" color="#fff" />}
-      </View>
+    <View accessible accessibilityLabel={name} style={styles.pill}>
+      {icon}
       <Text style={styles.type}>{name}</Text>
     </View>
   );

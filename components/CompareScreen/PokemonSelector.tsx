@@ -1,4 +1,5 @@
-import { useCompare } from "@/hooks/useCompare";
+import { PokemonName } from "@/components/PokemonHeader/PokemonName";
+import type { useCompare } from "@/hooks/useCompare";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,16 +34,18 @@ export function PokemonSelector({
   return (
     <View style={[styles.slot, { backgroundColor: tint }]}>
       <View style={[styles.marker, { backgroundColor: color }]} />
-      <LinearGradient colors={[tint, colors.background + "66"]} style={styles.portrait}>
+      <LinearGradient
+        colors={[tint, colors.background + "66"]}
+        style={[styles.portrait, pokemon && { justifyContent: "flex-start" }]}>
         <View pointerEvents="none" style={[styles.ring, { borderColor: color }]} />
         {pokemon ? (
           <>
             <Text style={[styles.number, { color }]}>#{String(pokemon.id).padStart(4, "0")}</Text>
             <Image source={pokemon.image} contentFit="contain" style={styles.avatar} />
-            <Text style={[styles.name, { color: colors.text }]}>{pokemon.name}</Text>
+            <PokemonName name={pokemon.name} color={colors.text} variant="compare" />
             <View style={styles.types}>
               {pokemon.types.map((type) => (
-                <TypeLabel key={type} name={type} />
+                <TypeLabel key={type} name={type} iconOnly />
               ))}
             </View>
             <Pressable
@@ -67,7 +70,7 @@ export function PokemonSelector({
             <View style={[styles.circle, { backgroundColor: color }]}>
               <Search size={32} color={colors.background} strokeWidth={2.5} />
             </View>
-            <Text style={[styles.name, { color: colors.text }]}>
+            <Text style={[styles.placeholderName, { color: colors.text }]}>
               {error ? "Try again" : "Pokémon " + side}
             </Text>
           </Pressable>

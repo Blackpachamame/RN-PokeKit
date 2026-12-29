@@ -16,21 +16,23 @@ import { TypeFilters } from "@/components/TypeFilters/TypeFilters";
 import { usePokedexData } from "@/hooks/usePokedexData";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { PokemonListItem } from "@/types/pokemon";
-import { router } from "expo-router";
-import { useMemo } from "react";
-import { FlatList, Pressable, RefreshControl, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowUp } from "lucide-react-native";
+import { useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "react-native-reanimated";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 const Separator = () => <View style={{ height: 16 }} />;
 
-const renderItem = ({ item }: { item: PokemonListItem }) => (
-  <Pressable onPress={() => router.push(`/pokemon/${item.id}`)}>
-    <PokemonCard pokemon={item} />
-  </Pressable>
-);
+const renderItem = ({ item }: { item: PokemonListItem }) => <PokemonCard pokemon={item} />;
 
 export default function PokedexScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const listRef = useRef<FlatList<PokemonListItem>>(null);
+  const headerHeight = useRef(0);
+  const [showReturn, setShowReturn] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const {
@@ -56,6 +58,12 @@ export default function PokedexScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <FlatList
+        ref={listRef}
+        scrollEventThrottle={64}
+        onScroll={({ nativeEvent }) => {
+          const y = nativeEvent.contentOffset.y;
+          setShowReturn(headerHeight.current > 0 && y >= headerHeight.current);
+        }}
         data={dataToRender}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContainer}
@@ -64,7 +72,10 @@ export default function PokedexScreen() {
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
-          <>
+          <View
+            onLayout={({ nativeEvent }) => {
+              headerHeight.current = nativeEvent.layout.height;
+            }}>
             <ScreenHeader title="Pokédex" />
             <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
             {loading ? (
@@ -79,7 +90,7 @@ export default function PokedexScreen() {
                 onClearTypes={clearTypes}
               />
             )}
-          </>
+          </View>
         }
         ListEmptyComponent={() => {
           if (loading) return <SkeletonList count={8} />;
@@ -115,6 +126,20 @@ export default function PokedexScreen() {
         windowSize={10}
         keyboardShouldPersistTaps="handled"
       />
+      {showReturn && dataToRender.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to filters and navigation"
+          onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion })}
+          style={({ pressed }) => [
+            styles.returnButton,
+            { bottom: insets.bottom + 14 },
+            pressed && { opacity: 0.8 },
+          ]}>
+          <ArrowUp size={18} strokeWidth={2.6} color={colors.background} />
+          <Text style={styles.returnText}>Filters</Text>
+        </Pressable>
+      )}
     </SafeAreaView>
   );
 }

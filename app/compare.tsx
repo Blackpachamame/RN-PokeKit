@@ -1,3 +1,6 @@
+import type { PokemonListIndex } from "@/types/pokemon";
+import { useLocalSearchParams } from "expo-router";
+import { useFavorites } from "@/context/FavoritesContext";
 import { createStyles, useSides } from "@/components/CompareScreen/CompareScreen.styles";
 import { CompareStats } from "@/components/CompareScreen/CompareStats";
 import { CompareWeaknesses } from "@/components/CompareScreen/CompareWeaknesses";
@@ -31,14 +34,44 @@ export default function CompareScreen() {
   const colors = useThemeColors();
   const styles = createStyles(colors);
   const sides = useSides();
-  const { a, b, loading, error, retry } = useCompare();
+  const { first } = useLocalSearchParams<{ first?: string }>();
+  const id = Number(first);
+  const initialId = Number.isSafeInteger(id) && id > 0 && id <= 1025 ? id : null;
+  const { favorites } = useFavorites();
+  const { a, b, loading, error, retry } = useCompare(initialId);
   const [active, setActive] = useState<CompareSlot>("a");
-  const selected = active === "a" ? a : b;
+  const current = a.pokemon ?? b.pokemon;
+  const partners = current && !(a.pokemon && b.pokemon)
+    ? favorites.filter((item) => item.id !== current.id)
+    : [];
+  const side = a.pokemon ? "b" : b.pokemon ? "a" : active;
+  const selected = side === "a" ? a : b;
   const choose = (id: number) => {
     Keyboard.dismiss();
     selected.select(id);
-    setActive(active === "a" ? "b" : "a");
+    setActive(side === "a" ? "b" : "a");
   };
+
+  const renderCandidate = (item: PokemonListIndex) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={"Compare with " + item.name}
+      key={item.id}
+      onPress={() => choose(item.id)}
+      style={({ pressed }) => [
+        styles.match,
+        pressed && { backgroundColor: colors.backgroundTertiary },
+      ]}>
+      <Image
+        source={item.image ?? pokemonArtwork(item.id)}
+        style={styles.icon}
+        contentFit="contain"
+      />
+      <Text style={styles.meta}>#{String(item.id).padStart(4, "0")}</Text>
+      <Text style={[styles.item, { flex: 1 }]}>{item.name}</Text>
+      <ChevronRight size={18} color={colors.textSecondary} />
+    </Pressable>
+  );
 
   return (
     <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
@@ -53,14 +86,14 @@ export default function CompareScreen() {
             side="A"
             slot={a}
             {...sides[0]}
-            active={active === "a" && !!a.query}
+            active={side === "a" && !!a.query}
             focus={() => setActive("a")}
           />
           <PokemonSelector
             side="B"
             slot={b}
             {...sides[1]}
-            active={active === "b" && !!b.query}
+            active={side === "b" && !!b.query}
             focus={() => setActive("b")}
           />
           <View style={styles.vs} pointerEvents="none">
@@ -85,26 +118,7 @@ export default function CompareScreen() {
                 No matches. Try a name or number.
               </Text>
             )}
-            {selected.results.map((item) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={"Choose " + item.name + " for " + active.toUpperCase()}
-                key={item.id}
-                onPress={() => choose(item.id)}
-                style={({ pressed }) => [
-                  styles.match,
-                  pressed && { backgroundColor: colors.backgroundTertiary },
-                ]}>
-                <Image
-                  source={item.image ?? pokemonArtwork(item.id)}
-                  style={styles.icon}
-                  contentFit="contain"
-                />
-                <Text style={styles.meta}>#{String(item.id).padStart(4, "0")}</Text>
-                <Text style={[styles.item, { flex: 1 }]}>{item.name}</Text>
-                <ChevronRight size={18} color={colors.textSecondary} />
-              </Pressable>
-            ))}
+            {selected.results.map(renderCandidate)}
           </View>
         ) : !a.pokemon && !b.pokemon ? (
           <View>
@@ -143,7 +157,17 @@ export default function CompareScreen() {
             ))}
           </View>
         ) : (
-          <Text style={styles.hint}>Select a second Pokémon to compare.</Text>
+          <View>
+            <Text style={styles.hint}>Select a second Pokémon to compare.</Text>
+            {partners.length > 0 && (
+              <>
+                <Text accessibilityRole="header" style={[styles.heading, { marginTop: 0 }]}>
+                  From favorites
+                </Text>
+                {partners.map(renderCandidate)}
+              </>
+            )}
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>

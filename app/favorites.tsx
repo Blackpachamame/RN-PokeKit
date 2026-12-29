@@ -5,9 +5,8 @@ import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { useFavorites } from "@/context/FavoritesContext";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { SPACING } from "@/utils/constants";
-import { router } from "expo-router";
 import { useMemo } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function FavoritesScreen() {
@@ -36,11 +35,7 @@ export default function FavoritesScreen() {
           keyExtractor={(item) => item.id.toString()}
           contentContainerStyle={styles.listContent}
           ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
-          renderItem={({ item }) => (
-            <Pressable onPress={() => router.push(`/pokemon/${item.id}`)}>
-              <PokemonCard pokemon={item} />
-            </Pressable>
-          )}
+          renderItem={({ item }) => <PokemonCard pokemon={item} />}
         />
       )}
     </SafeAreaView>

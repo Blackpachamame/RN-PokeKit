@@ -94,13 +94,20 @@ export function CompareStats({ pokemonA, pokemonB }: CompareStatsProps) {
           <View key={side} style={[styles.legend, side === 1 && { justifyContent: "flex-end" }]}>
             <View
               style={{
+                flexShrink: 0,
                 width: 10,
                 height: 10,
                 borderRadius: side === 0 ? 5 : 1,
                 backgroundColor: sides[side].color,
               }}
             />
-            <Text style={styles.legendName}>{pokemon.name}</Text>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              accessibilityLabel={pokemon.name}
+              style={styles.legendName}>
+              {pokemon.name}
+            </Text>
           </View>
         ))}
       </View>
