@@ -32,7 +32,11 @@ export function TypeBadge(props: Props) {
   if (variant === "badge") {
     const { extend = false } = props;
     return (
-      <View style={styles.badgeContainer}>
+      <View
+        accessible={!extend}
+        accessibilityRole={extend ? undefined : "image"}
+        accessibilityLabel={extend ? undefined : type}
+        style={styles.badgeContainer}>
         <View style={[styles.badgeIconWrapper, { backgroundColor: color }]}>
           {IconComponent && <IconComponent width={14} height={14} fill="#fff" color="#fff" />}
         </View>

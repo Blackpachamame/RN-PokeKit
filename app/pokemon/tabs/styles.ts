@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     marginHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
     ...Platform.select({
       web: { paddingHorizontal: 8 },
       default: { paddingHorizontal: 0 },
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     minHeight: 44,
     minWidth: 48,

@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 
 const createMovesStyles = (colors: Theme) =>
   StyleSheet.create({
-    list: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 32, gap: 12 },
+    list: { padding: 20, paddingBottom: 32, gap: 12 },
     header: {
       flexDirection: "row",
       flexWrap: "wrap",

@@ -10,6 +10,9 @@ export function useSides() {
   ];
 }
 
+const ringSize = 102;
+const ringTop = 25;
+
 export const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.background },
@@ -46,21 +49,16 @@ export const createStyles = (colors: ThemeColors) =>
       justifyContent: "center",
     },
     ring: {
-      width: 102,
-      height: 102,
-      borderRadius: 51,
+      width: ringSize,
+      height: ringSize,
+      borderRadius: ringSize / 2,
       borderWidth: 13,
       opacity: 0.18,
       position: "absolute",
-      top: 25,
+      top: ringTop,
     },
-    circle: {
-      width: 72,
-      height: 72,
-      borderRadius: 36,
-      alignItems: "center",
-      justifyContent: "center",
-    },
+    emptySlot: { width: "100%", flexGrow: 1, alignItems: "center", paddingTop: ringTop, gap: 4 },
+    searchIcon: { height: ringSize, alignItems: "center", justifyContent: "center" },
     avatar: { height: 114, width: "92%", marginTop: 10 },
     number: {
       fontWeight: "700",

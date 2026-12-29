@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 
 const createStatsStyles = (colors: Theme) =>
   StyleSheet.create({
-    scrollContent: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 20 },
+    scrollContent: { paddingHorizontal: 16, paddingTop: 32, paddingBottom: 32 },
     summary: {
       flexDirection: "row",
       alignItems: "center",

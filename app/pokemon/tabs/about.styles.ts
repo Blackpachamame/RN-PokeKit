@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native";
 const createAboutStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     scrollContent: {
-      paddingTop: 18,
+      paddingTop: 32,
       paddingHorizontal: 16,
       paddingBottom: 32,
     },

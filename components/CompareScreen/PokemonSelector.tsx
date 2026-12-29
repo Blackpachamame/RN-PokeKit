@@ -66,9 +66,9 @@ export function PokemonSelector({
             onPress={() => input.current?.focus()}
             accessibilityRole="button"
             accessibilityLabel={"Choose Pokémon " + side}
-            style={{ width: "100%", alignItems: "center", paddingTop: 12, gap: 20 }}>
-            <View style={[styles.circle, { backgroundColor: color }]}>
-              <Search size={32} color={colors.background} strokeWidth={2.5} />
+            style={styles.emptySlot}>
+            <View style={styles.searchIcon}>
+              <Search size={32} color={color} strokeWidth={2.5} />
             </View>
             <Text style={[styles.placeholderName, { color: colors.text }]}>
               {error ? "Try again" : "Pokémon " + side}
