@@ -96,7 +96,9 @@ export function HomeMenu({
             pressed && s.pressed,
           ]}>
           <View style={tileArt}>
-            <NightSky />
+            <View style={s.sky}>
+              <NightSky />
+            </View>
             <Image
               source={pokemonArtwork(94)}
               style={s.mystery}
@@ -190,6 +192,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  // El recorte de la tarjeta oculta el borde suavizado del SVG en anchos fraccionarios.
+  sky: { ...StyleSheet.absoluteFillObject, left: -1, right: -1, bottom: -1 },
   slash: {
     position: "absolute",
     width: "90%",
