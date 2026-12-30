@@ -5,7 +5,7 @@ import {
   fetchWeaknessesForTypes,
 } from "@/services/pokeapi";
 import { PokemonListIndex, PokemonListItem, PokemonStat } from "@/types/pokemon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export type CompareSlot = "a" | "b";
 
@@ -14,135 +14,101 @@ export type ComparePokemon = PokemonListItem & {
   stats: PokemonStat[];
 };
 
-/**
- * Hook para manejar la lógica del comparador de Pokémon.
- * Maneja dos slots independientes con búsqueda, selección y fetch de debilidades.
- */
-export function useCompare() {
+function useSlot(index: PokemonListIndex[], initialId: number | null = null) {
+  const [query, setQuery] = useState("");
+  const [pokemon, setPokemon] = useState<ComparePokemon | null>(null);
+  const [error, setError] = useState(false);
+  const term = query.trim().toLowerCase();
+  const number = /^#?\d+$/.test(term) ? Number(term.replace("#", "")) : null;
+  const results: PokemonListIndex[] = [];
+  if (term) {
+    const exact = number === null ? null : index.find((item) => item.id === number);
+    if (exact) results.push(exact);
+    for (const item of index) {
+      if (results.length === 6) break;
+      if (
+        item.id !== number &&
+        (item.name.toLowerCase().includes(term) || String(item.id).includes(term))
+      ) {
+        results.push(item);
+      }
+    }
+  }
+
+  const [id, setId] = useState<number | null>(null);
+  const loading = id !== null;
+
+  // Expo web hidrata los datos de la URL cuando termina de cargar la ruta.
+  useEffect(() => {
+    if (initialId !== null) setId(initialId);
+  }, [initialId]);
+
+  useEffect(() => {
+    if (id === null) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const [item, weaknesses, stats] = await Promise.all([
+          fetchPokemonByIdLight(id),
+          fetchWeaknessesForTypes(id),
+          fetchPokemonStats(id),
+        ]);
+        if (!active) return;
+        if (item) setPokemon({ ...item, weaknesses, stats });
+        else setError(true);
+      } catch {
+        if (active) setError(true);
+      } finally {
+        if (active) setId(null);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const select = (nextId: number) => {
+    if (loading) return;
+    setQuery("");
+    setError(false);
+    setId(nextId);
+  };
+
+  const clear = () => {
+    setId(null);
+    setPokemon(null);
+    setQuery("");
+    setError(false);
+  };
+
+  return { query, setQuery, results, pokemon, loading, error, select, clear };
+}
+
+export function useCompare(first: number | null = null) {
   const [index, setIndex] = useState<PokemonListIndex[]>([]);
-  const [indexLoading, setIndexLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
 
-  const [queryA, setQueryA] = useState("");
-  const [queryB, setQueryB] = useState("");
-  const [resultsA, setResultsA] = useState<PokemonListIndex[]>([]);
-  const [resultsB, setResultsB] = useState<PokemonListIndex[]>([]);
-
-  const [pokemonA, setPokemonA] = useState<ComparePokemon | null>(null);
-  const [pokemonB, setPokemonB] = useState<ComparePokemon | null>(null);
-  const [loadingA, setLoadingA] = useState(false);
-  const [loadingB, setLoadingB] = useState(false);
-
-  const debounceA = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const debounceB = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Cargar índice ligero al montar
   useEffect(() => {
-    fetchPokemonIndex()
-      .then(setIndex)
-      .catch(console.error)
-      .finally(() => setIndexLoading(false));
-  }, []);
-
-  // Búsqueda con debounce para slot A
-  useEffect(() => {
-    if (debounceA.current) clearTimeout(debounceA.current);
-    if (!queryA.trim()) {
-      setResultsA([]);
-      return;
-    }
-
-    debounceA.current = setTimeout(() => {
-      const q = queryA.toLowerCase();
-      setResultsA(
-        index
-          .filter((p) => p.name.toLowerCase().includes(q) || p.id.toString().includes(q))
-          .slice(0, 6),
-      );
-    }, 300);
-
-    return () => {
-      if (debounceA.current) clearTimeout(debounceA.current);
-    };
-  }, [queryA, index]);
-
-  // Búsqueda con debounce para slot B
-  useEffect(() => {
-    if (debounceB.current) clearTimeout(debounceB.current);
-    if (!queryB.trim()) {
-      setResultsB([]);
-      return;
-    }
-
-    debounceB.current = setTimeout(() => {
-      const q = queryB.toLowerCase();
-      setResultsB(
-        index
-          .filter((p) => p.name.toLowerCase().includes(q) || p.id.toString().includes(q))
-          .slice(0, 6),
-      );
-    }, 300);
-
-    return () => {
-      if (debounceB.current) clearTimeout(debounceB.current);
-    };
-  }, [queryB, index]);
-
-  const selectPokemon = async (slot: CompareSlot, id: number) => {
-    const setLoading = slot === "a" ? setLoadingA : setLoadingB;
-    const setPokemon = slot === "a" ? setPokemonA : setPokemonB;
-
+    let active = true;
     setLoading(true);
-    if (slot === "a") {
-      setQueryA("");
-      setResultsA([]);
-    } else {
-      setQueryB("");
-      setResultsB([]);
-    }
+    fetchPokemonIndex()
+      .then((list) => {
+        if (active) setIndex(list);
+      })
+      .catch(() => {
+        if (active) setIndex([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
-    try {
-      const [light, weaknesses, stats] = await Promise.all([
-        fetchPokemonByIdLight(id),
-        fetchWeaknessesForTypes(id),
-        fetchPokemonStats(id),
-      ]);
-
-      if (light) setPokemon({ ...light, weaknesses, stats });
-    } catch (err) {
-      console.error(`Error selecting pokemon ${id}:`, err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const clearSlot = (slot: CompareSlot) => {
-    if (slot === "a") {
-      setPokemonA(null);
-      setQueryA("");
-      setResultsA([]);
-    } else {
-      setPokemonB(null);
-      setQueryB("");
-      setResultsB([]);
-    }
-  };
-
-  return {
-    // Búsqueda
-    queryA,
-    setQueryA,
-    queryB,
-    setQueryB,
-    resultsA,
-    resultsB,
-    indexLoading,
-    // Pokémon seleccionados
-    pokemonA,
-    pokemonB,
-    loadingA,
-    loadingB,
-    // Acciones
-    selectPokemon,
-    clearSlot,
-  };
+  const a = useSlot(index, first);
+  const b = useSlot(index);
+  return { a, b, loading, error: !loading && !index.length, retry: () => setAttempt((v) => v + 1) };
 }

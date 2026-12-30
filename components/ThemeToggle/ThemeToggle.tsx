@@ -2,33 +2,42 @@ import { useTheme } from "@/context/ThemeContext";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { Moon, Sun } from "lucide-react-native";
 import { Pressable, StyleSheet } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-
-// Fuera del componente — persiste entre mounts
-const rotationValue = { current: 0 };
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 
 export function ThemeToggle() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const colors = useThemeColors();
   const isDark = resolvedTheme === "dark";
 
-  const rotation = useSharedValue(rotationValue.current);
+  const reducedMotion = useReducedMotion();
+  const rotation = useSharedValue(0);
 
   const handlePress = () => {
-    rotationValue.current += 180;
-    rotation.value = withSpring(rotationValue.current);
+    if (!reducedMotion) {
+      cancelAnimation(rotation);
+      rotation.value = -360;
+      rotation.value = withSpring(0);
+    }
     toggleTheme();
   };
 
-  const animatedStyle = useAnimatedStyle(() => ({
+  const iconStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"}
       onPress={handlePress}
       style={[styles.button, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Animated.View style={animatedStyle}>
+      <Animated.View style={iconStyle}>
         {isDark ? (
           <Moon size={20} color={colors.text} fill={colors.text} />
         ) : (

@@ -7,6 +7,7 @@ const FAVORITES_STORAGE_KEY = "@pokekit_favorites";
 
 type FavoritesContextType = {
   favorites: PokemonListItem[];
+  loading: boolean;
   isFavorite: (id: number) => boolean;
   toggleFavorite: (pokemon: PokemonListItem) => void;
 };
@@ -15,6 +16,7 @@ const FavoritesContext = createContext<FavoritesContextType | undefined>(undefin
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<PokemonListItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadFavorites();
@@ -26,6 +28,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       if (saved) setFavorites(JSON.parse(saved));
     } catch (error) {
       console.error("Error loading favorites:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -55,7 +59,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const isFavorite = useCallback((id: number) => favorites.some((p) => p.id === id), [favorites]);
 
   return (
-    <FavoritesContext value={{ favorites, isFavorite, toggleFavorite }}>
+    <FavoritesContext value={{ favorites, loading, isFavorite, toggleFavorite }}>
       {children}
     </FavoritesContext>
   );

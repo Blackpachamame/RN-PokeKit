@@ -1,36 +1,41 @@
 import { useThemeColors } from "@/hooks/useThemedStyles";
+import { X } from "lucide-react-native";
 import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { createStyles } from "./PokedexScreen.styles";
 
 interface PokedexResultCounterProps {
-  searchQuery: string;
   selectedTypes: string[];
-  isSearching: boolean;
-  hasActiveFilters: boolean;
   totalResults: number;
-  currentCount: number;
+  onClearTypes: () => void;
 }
 
 export function PokedexResultCounter({
-  searchQuery,
   selectedTypes,
-  isSearching,
-  hasActiveFilters,
   totalResults,
-  currentCount,
+  onClearTypes,
 }: PokedexResultCounterProps) {
   const colors = useThemeColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
-
-  const label =
-    isSearching && hasActiveFilters
-      ? `"${searchQuery}" in ${selectedTypes.join(" + ")} • ${totalResults} found`
-      : `${totalResults} found • Showing ${currentCount}`;
+  const typeNames = selectedTypes.map((type) => type[0].toUpperCase() + type.slice(1));
 
   return (
     <View style={styles.resultCounter}>
-      <Text style={styles.resultCounterText}>{label}</Text>
+      <Text accessibilityLiveRegion="polite" style={styles.resultCounterText}>
+        {totalResults} {totalResults === 1 ? "result" : "results"}
+        {typeNames.length > 0 && (
+          <Text style={styles.typeNames}> · {typeNames.join(" or ")}</Text>
+        )}
+      </Text>
+      {typeNames.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onClearTypes}
+          style={styles.clearTypes}>
+          <X size={16} color={colors.text} />
+          <Text style={styles.clearTypesText}>Clear types</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

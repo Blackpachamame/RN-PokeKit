@@ -11,6 +11,10 @@ const api = axios.create({
   baseURL: "https://pokeapi.co/api/v2",
 });
 
+export function pokemonArtwork(id: number) {
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+}
+
 /**
  * Obtiene una página de Pokémon con todos sus datos necesarios para las cards.
  * Hace un request inicial para obtener la lista paginada y luego N requests
@@ -37,7 +41,7 @@ export async function fetchPokemonList(
           return {
             id: data.id,
             name: displayName,
-            image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${data.id}.png`,
+            image: pokemonArtwork(data.id),
             types: data.types.map((t: any) => t.type.name),
           };
         } catch (err) {
@@ -72,7 +76,7 @@ export async function fetchPokemonIndex(): Promise<{ id: number; name: string; i
       return {
         id: pokemonId,
         name: displayName,
-        image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}.png`,
+        image: pokemonArtwork(pokemonId),
       };
     });
   } catch (error) {
@@ -130,7 +134,7 @@ export async function fetchPokemonByIdLight(id: number): Promise<PokemonListItem
     return {
       id: data.id,
       name: data.name.replace(/-/g, " "),
-      image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
+      image: pokemonArtwork(id),
       types: data.types.map((t: any) => t.type.name),
     };
   } catch (error) {

@@ -1,78 +1,61 @@
 import { ComparePokemon } from "@/hooks/useCompare";
-import { useThemeColors } from "@/hooks/useThemedStyles";
 import { pokemonTypeColors } from "@/utils/pokemonColors";
-import { ThemeColors } from "@/utils/themes";
-import { useMemo } from "react";
+import { pokemonTypeIcons } from "@/utils/pokemonTypeIcons";
 import { Text, View } from "react-native";
-import { createStyles } from "./CompareScreen.styles";
+import { useCompareTheme } from "./CompareScreen.styles";
 
-interface CompareWeaknessesProps {
-  pokemonA: ComparePokemon;
-  pokemonB: ComparePokemon;
-}
-
-export function CompareWeaknesses({ pokemonA, pokemonB }: CompareWeaknessesProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-
-  const sharedWeaknesses = pokemonA.weaknesses.filter((w) => pokemonB.weaknesses.includes(w));
+export function TypeLabel({ name, iconOnly = false }: { name: string; iconOnly?: boolean }) {
+  const { styles } = useCompareTheme();
+  const Icon = pokemonTypeIcons[name];
+  const icon = (
+    <View
+      accessible={iconOnly}
+      accessibilityRole={iconOnly ? "image" : undefined}
+      accessibilityLabel={iconOnly ? name : undefined}
+      style={[styles.typeIcon, { backgroundColor: pokemonTypeColors[name] }]}>
+      {Icon && <Icon width={13} height={13} fill="#fff" color="#fff" />}
+    </View>
+  );
+  if (iconOnly) return icon;
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Weaknesses</Text>
-
-      <WeaknessRow
-        label={pokemonA.name}
-        weaknesses={pokemonA.weaknesses}
-        colors={colors}
-        styles={styles}
-      />
-      <View style={styles.weaknessDivider} />
-      <WeaknessRow
-        label={pokemonB.name}
-        weaknesses={pokemonB.weaknesses}
-        colors={colors}
-        styles={styles}
-      />
-
-      {sharedWeaknesses.length > 0 && (
-        <>
-          <View style={styles.weaknessDivider} />
-          <WeaknessRow
-            label="Shared"
-            weaknesses={sharedWeaknesses}
-            colors={colors}
-            styles={styles}
-            highlight
-          />
-        </>
-      )}
+    <View accessible accessibilityLabel={name} style={styles.pill}>
+      {icon}
+      <Text style={styles.type}>{name}</Text>
     </View>
   );
 }
 
-function WeaknessRow({
-  label,
-  weaknesses,
-  colors,
-  styles,
-  highlight = false,
+export function CompareWeaknesses({
+  pokemonA,
+  pokemonB,
 }: {
-  label: string;
-  weaknesses: string[];
-  colors: ThemeColors;
-  styles: ReturnType<typeof createStyles>;
-  highlight?: boolean;
+  pokemonA: ComparePokemon;
+  pokemonB: ComparePokemon;
 }) {
+  const { styles, sides } = useCompareTheme();
+  const shared = pokemonA.weaknesses.filter((type) => pokemonB.weaknesses.includes(type));
   return (
-    <View style={styles.weaknessRow}>
-      <Text style={[styles.weaknessLabel, highlight && { color: colors.warning }]}>{label}</Text>
-      <View style={styles.weaknessPills}>
-        {weaknesses.map((w) => (
-          <View
-            key={w}
-            style={[styles.typePill, { backgroundColor: pokemonTypeColors[w] || "#ccc" }]}>
-            <Text style={styles.typePillText}>{w}</Text>
+    <View style={styles.weaknessSection}>
+      <Text accessibilityRole="header" style={[styles.heading, { marginTop: 0 }]}>
+        Weaknesses
+      </Text>
+      {shared.length > 0 && (
+        <View style={[styles.row, { justifyContent: "flex-start", flexWrap: "wrap" }]}>
+          <Text style={styles.link}>Shared</Text>
+          {shared.map((type) => (
+            <TypeLabel key={type} name={type} />
+          ))}
+        </View>
+      )}
+      <View style={styles.weaknessPair}>
+        {[pokemonA, pokemonB].map((member, i) => (
+          <View key={i} style={styles.column}>
+            <Text style={[styles.item, { color: sides[i].color }]}>{member.name}</Text>
+            {member.weaknesses.map((type) => (
+              <TypeLabel key={type} name={type} />
+            ))}
+            {!member.weaknesses.length && <Text style={styles.meta}>No data</Text>}
           </View>
         ))}
       </View>

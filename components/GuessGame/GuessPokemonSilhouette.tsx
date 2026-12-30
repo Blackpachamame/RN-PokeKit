@@ -1,10 +1,17 @@
 import { GameState } from "@/hooks/useGuessGame";
-import { useThemeColors } from "@/hooks/useThemedStyles";
 import { PokemonListItem } from "@/types/pokemon";
 import { Image } from "expo-image";
-import { useMemo } from "react";
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from "react-native";
-import { createStyles } from "./GuessGame.styles";
+import {
+  ActivityIndicator,
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { styles } from "./GuessGame.styles";
+import { NightSky } from "./NightSky";
 
 interface GuessPokemonSilhouetteProps {
   pokemon: PokemonListItem | null;
@@ -13,6 +20,9 @@ interface GuessPokemonSilhouetteProps {
   revealScale: Animated.Value;
   feedbackOpacity: Animated.Value;
   inputValue: string;
+  shakeAnim: Animated.Value;
+  onLoad: () => void;
+  onError: () => void;
   onRetry: () => void;
 }
 
@@ -23,77 +33,75 @@ export function GuessPokemonSilhouette({
   revealScale,
   feedbackOpacity,
   inputValue,
+  shakeAnim,
+  onLoad,
+  onError,
   onRetry,
 }: GuessPokemonSilhouetteProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-
-  const isRevealed = gameState === "correct" || gameState === "wrong";
-
-  const pokemonNameDisplay = pokemon
-    ? pokemon.name.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-    : "";
+  const { height } = useWindowDimensions();
+  const revealed = gameState === "correct" || gameState === "wrong";
+  const title =
+    gameState === "correct" ? "Correct!" : inputValue.trim() ? "Not quite!" : "Revealed";
+  const displayName = pokemon?.name.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
-    <>
-      {/* Imagen */}
-      <View style={styles.imageContainer}>
-        {gameState === "loading" ? (
-          <View style={styles.imagePlaceholder}>
-            <ActivityIndicator size="large" color={colors.primary} />
-          </View>
-        ) : gameState === "error" ? (
-          <View style={styles.imagePlaceholder}>
-            <Text style={styles.errorEmoji}>😵</Text>
-            <Text style={styles.errorText}>Couldn&apos;t load a Pokémon</Text>
-            <Pressable style={styles.retryBtn} onPress={onRetry}>
-              <Text style={styles.retryBtnText}>Try again</Text>
-            </Pressable>
-          </View>
-        ) : pokemon ? (
-          <Animated.View style={[styles.imageWrapper, { transform: [{ scale: revealScale }] }]}>
-            {/* Imagen real (debajo) */}
-            <Image
-              source={{ uri: pokemon.image }}
-              style={styles.pokemonImage}
-              contentFit="contain"
-            />
-            {/* Silueta (encima, se desvanece al revelar) */}
+    <View style={[styles.scene, height < 620 && { aspectRatio: 1.45, minHeight: 190 }]}>
+      <NightSky revealed={revealed} />
+      {gameState === "error" ? (
+        <View style={styles.problem}>
+          <Text style={styles.problemText} accessibilityRole="alert">
+            Couldn’t load this Pokémon
+          </Text>
+          <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}>
+            <Text style={styles.retryLabel}>Try again</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          {gameState === "loading" && (
+            <ActivityIndicator accessibilityLabel="Loading Pokémon" color="#4832aa" size="large" />
+          )}
+          {pokemon && (
             <Animated.View
-              style={[
-                StyleSheet.absoluteFill,
-                styles.silhouetteOverlay,
-                { opacity: silhouetteOpacity },
-              ]}
-              pointerEvents="none">
-              <Image
-                source={{ uri: pokemon.image }}
-                style={styles.pokemonImage}
-                contentFit="contain"
-                tintColor={colors.text}
-              />
+              accessible
+              accessibilityLabel={revealed ? displayName : "Hidden Pokémon silhouette"}
+              style={[styles.art, { transform: [{ scale: revealScale }] }]}>
+              {revealed && (
+                <Image source={pokemon.image} style={styles.sprite} contentFit="contain" />
+              )}
+              <Animated.View style={[StyleSheet.absoluteFill, { opacity: silhouetteOpacity }]}>
+                <Image
+                  source={pokemon.image}
+                  contentFit="contain"
+                  tintColor="#171633"
+                  style={styles.sprite}
+                  onLoad={onLoad}
+                  onError={onError}
+                />
+              </Animated.View>
             </Animated.View>
-          </Animated.View>
-        ) : null}
-      </View>
-
-      {/* Nombre revelado */}
-      <Animated.View style={[styles.feedbackContainer, { opacity: feedbackOpacity }]}>
-        {isRevealed && (
-          <>
-            <Text
+          )}
+          {revealed && (
+            <Animated.View
+              accessible
+              accessibilityLiveRegion="polite"
               style={[
-                styles.pokemonNameRevealed,
-                gameState === "correct" ? styles.nameCorrect : styles.nameWrong,
+                styles.feedback,
+                { opacity: feedbackOpacity, transform: [{ translateX: shakeAnim }] },
               ]}>
-              {pokemonNameDisplay}
-            </Text>
-            {gameState === "wrong" && inputValue.trim() !== "" && (
-              <Text style={styles.wrongGuessText}>You said: &quot;{inputValue.trim()}&quot;</Text>
-            )}
-          </>
-        )}
-      </Animated.View>
-    </>
+              <Text style={styles.result}>{title}</Text>
+              <Text style={styles.answer} numberOfLines={2}>
+                {displayName}
+              </Text>
+              {gameState === "wrong" && !!inputValue.trim() && (
+                <Text numberOfLines={1} style={styles.guess}>
+                  You guessed “{inputValue.trim()}”
+                </Text>
+              )}
+            </Animated.View>
+          )}
+        </>
+      )}
+    </View>
   );
 }

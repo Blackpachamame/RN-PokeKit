@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 10,
+    minHeight: 44,
     minWidth: 48,
   },
   tabBackground: {
@@ -50,7 +51,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   tabLabel: {
-    color: "#fff",
     fontSize: 13,
     fontWeight: "700",
     letterSpacing: 0.3,

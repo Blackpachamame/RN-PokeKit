@@ -15,27 +15,29 @@ import { SkeletonTypeFilters } from "@/components/Skeletons/SkeletonTypeFilters"
 import { TypeFilters } from "@/components/TypeFilters/TypeFilters";
 import { usePokedexData } from "@/hooks/usePokedexData";
 import { useThemeColors } from "@/hooks/useThemedStyles";
-import { router } from "expo-router";
-import { useMemo } from "react";
-import { FlatList, Pressable, RefreshControl } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { PokemonListItem } from "@/types/pokemon";
+import { ArrowUp } from "lucide-react-native";
+import { useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "react-native-reanimated";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-const Separator = () => <Pressable style={{ height: 16 }} />;
+const Separator = () => <View style={{ height: 16 }} />;
 
-const renderItem = ({ item }: { item: any }) => (
-  <Pressable onPress={() => router.push(`/pokemon/${item.id}`)}>
-    <PokemonCard pokemon={item} />
-  </Pressable>
-);
+const renderItem = ({ item }: { item: PokemonListItem }) => <PokemonCard pokemon={item} />;
 
 export default function PokedexScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const listRef = useRef<FlatList<PokemonListItem>>(null);
+  const headerHeight = useRef(0);
+  const [showReturn, setShowReturn] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const {
     dataToRender,
     totalResults,
-    currentCount,
     loading,
     loadingMore,
     refreshing,
@@ -44,34 +46,24 @@ export default function PokedexScreen() {
     canLoadMore,
     searchQuery,
     setSearchQuery,
-    isSearching,
+    filtering,
     selectedTypes,
     handleTypeToggle,
-    hasActiveFilters,
-    indexLoading,
+    clearTypes,
     handleLoadMore,
     onRefresh,
-    refresh,
+    retry,
   } = usePokedexData();
-
-  if (loading && dataToRender.length === 0) {
-    return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <ScreenHeader title="Pokédex" />
-        <SearchBar value="" onChangeText={() => {}} />
-        <SkeletonTypeFilters />
-        <SkeletonList count={8} />
-      </SafeAreaView>
-    );
-  }
-
-  if (error && dataToRender.length === 0) {
-    return <ErrorState error={error} onRetry={refresh} />;
-  }
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <FlatList
+        ref={listRef}
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent }) => {
+          const y = nativeEvent.contentOffset.y;
+          setShowReturn(headerHeight.current > 0 && y >= headerHeight.current);
+        }}
         data={dataToRender}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContainer}
@@ -80,32 +72,43 @@ export default function PokedexScreen() {
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
-          <>
+          <View
+            onLayout={({ nativeEvent }) => {
+              headerHeight.current = nativeEvent.layout.height;
+            }}>
             <ScreenHeader title="Pokédex" />
             <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
-            {indexLoading ? (
+            {loading ? (
               <SkeletonTypeFilters />
             ) : (
               <TypeFilters selectedTypes={selectedTypes} onTypeToggle={handleTypeToggle} />
             )}
-            {(isSearching || hasActiveFilters) && dataToRender.length > 0 && (
+            {filtering && dataToRender.length > 0 && (
               <PokedexResultCounter
-                searchQuery={searchQuery}
                 selectedTypes={selectedTypes}
-                isSearching={isSearching}
-                hasActiveFilters={hasActiveFilters}
                 totalResults={totalResults}
-                currentCount={currentCount}
+                onClearTypes={clearTypes}
               />
             )}
-          </>
+          </View>
         }
         ListEmptyComponent={() => {
+          if (loading) return <SkeletonList count={8} />;
+          if (error) return <ErrorState error={error} onRetry={retry} />;
           if (isInitialLoading) return <SearchingState />;
-          if ((isSearching || hasActiveFilters) && !isInitialLoading) return <NoResultsState />;
+          if (filtering) {
+            return (
+              <NoResultsState
+                selectedTypes={selectedTypes}
+                onClearTypes={clearTypes}
+                onClearSearch={() => setSearchQuery("")}
+              />
+            );
+          }
           return null;
         }}
         ListFooterComponent={() => {
+          if (error && dataToRender.length > 0) return <ErrorState error={error} onRetry={retry} />;
           if (loadingMore) return <LoadingMoreFooter />;
           if (!canLoadMore && dataToRender.length > 0) return <EndOfListMessage />;
           return null;
@@ -120,9 +123,25 @@ export default function PokedexScreen() {
         }
         removeClippedSubviews
         maxToRenderPerBatch={10}
-        windowSize={10}
+        initialNumToRender={8}
+        windowSize={8}
+        updateCellsBatchingPeriod={16}
         keyboardShouldPersistTaps="handled"
       />
+      {showReturn && dataToRender.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to filters and navigation"
+          onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion })}
+          style={({ pressed }) => [
+            styles.returnButton,
+            { bottom: insets.bottom + 14 },
+            pressed && { opacity: 0.8 },
+          ]}>
+          <ArrowUp size={18} strokeWidth={2.6} color={colors.background} />
+          <Text style={styles.returnText}>Filters</Text>
+        </Pressable>
+      )}
     </SafeAreaView>
   );
 }

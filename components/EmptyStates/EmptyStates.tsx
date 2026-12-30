@@ -43,15 +43,30 @@ export const SearchingState = () => {
   );
 };
 
-export const NoResultsState = () => {
+interface NoResultsProps {
+  selectedTypes: string[];
+  onClearTypes: () => void;
+  onClearSearch: () => void;
+}
+
+export const NoResultsState = ({ selectedTypes, onClearTypes, onClearSearch }: NoResultsProps) => {
   const colors = useThemeColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const filtered = selectedTypes.length > 0;
 
   return (
     <View style={styles.emptyContainer}>
       <Text style={styles.emoji}>🔍</Text>
-      <Text style={styles.title}>No Pokémon found</Text>
+      <Text style={styles.title} accessibilityLiveRegion="polite">No Pokémon found</Text>
       <Text style={styles.message}>Try searching for a different name or number</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={filtered ? onClearTypes : onClearSearch}
+        style={[styles.button, { backgroundColor: colors.text }]}>
+        <Text style={[styles.buttonText, { color: colors.textInverse }]}>
+          {filtered ? "Search all types" : "Clear search"}
+        </Text>
+      </Pressable>
     </View>
   );
 };

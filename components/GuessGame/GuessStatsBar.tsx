@@ -1,47 +1,39 @@
-import { useThemeColors } from "@/hooks/useThemedStyles";
-import { Flame, Trophy } from "lucide-react-native";
-import { useMemo } from "react";
-import { Text, View } from "react-native";
-import { createStyles } from "./GuessGame.styles";
+import { Text, View, useWindowDimensions } from "react-native";
+import { styles } from "./GuessGame.styles";
 
 interface GuessStatsBarProps {
-  record: number;
   score: number;
   streak: number;
+  record: number;
   bestStreak: number;
 }
 
 export function GuessStatsBar({ record, score, streak, bestStreak }: GuessStatsBarProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 350;
+  const wrap = fontScale > 1.25;
+  const stats = [
+    { label: "Score", value: score, color: "#ffe078" },
+    { label: "Streak", value: streak, color: "#79f0e6" },
+    { label: "Record", value: record, color: "#ffffff" },
+    { label: "Best streak", value: bestStreak, color: "#ffffff" },
+  ];
   return (
-    <>
-      <View style={styles.statsBar}>
-        <View style={styles.statItem}>
-          <Trophy size={15} color={colors.warning} />
-          <Text style={styles.statLabel}>Record</Text>
-          <Text style={styles.statValue}>{record}</Text>
+    <View style={[styles.board, compact && { paddingVertical: 10, rowGap: 6 }]}>
+      {stats.map(({ label, value, color }, index) => (
+        <View
+          key={label}
+          accessible
+          accessibilityLabel={label + ": " + value}
+          style={[
+            styles.counter,
+            wrap && { flexBasis: "49%" },
+            index % (wrap ? 2 : 4) !== 0 && styles.rule,
+          ]}>
+          <Text style={[styles.digits, { color }]}>{String(value).padStart(2, "0")}</Text>
+          <Text style={[styles.caption, compact && { fontSize: 11 }]}>{label}</Text>
         </View>
-        <View style={styles.statDivider} />
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Score</Text>
-          <Text style={[styles.statValue, styles.statValueLarge]}>{score}</Text>
-        </View>
-        <View style={styles.statDivider} />
-        <View style={styles.statItem}>
-          <Flame size={15} color={streak > 0 ? "#FF6B35" : colors.textTertiary} />
-          <Text style={styles.statLabel}>Streak</Text>
-          <Text style={[styles.statValue, streak > 0 && styles.streakValue]}>{streak}</Text>
-        </View>
-      </View>
-
-      {bestStreak > 0 && (
-        <View style={styles.bestStreakContainer}>
-          <Flame size={13} color="#FF6B35" />
-          <Text style={styles.bestStreakText}>Best streak: {bestStreak}</Text>
-        </View>
-      )}
-    </>
+      ))}
+    </View>
   );
 }

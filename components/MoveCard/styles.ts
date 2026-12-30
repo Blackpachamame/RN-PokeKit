@@ -1,85 +1,44 @@
-import { ThemeColors } from "@/utils/themes";
+import { Theme } from "@/utils/themes";
 import { StyleSheet } from "react-native";
 
-export const createMoveCardStyles = (colors: ThemeColors) =>
+export const createMoveCardStyles = (colors: Theme) =>
   StyleSheet.create({
     card: {
-      backgroundColor: colors.card,
-      borderRadius: 12,
-      padding: 16,
+      backgroundColor: colors.backgroundSecondary,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 18,
+      padding: 13,
       gap: 12,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
     },
-    header: { gap: 8 },
-    nameRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    name: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.text,
-      flex: 1,
-    },
-    levelBadge: {
-      backgroundColor: colors.backgroundTertiary,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 6,
-    },
-    levelText: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.textSecondary,
-    },
-    typeBadge: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      alignSelf: "flex-start",
-    },
-    typeDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    typeText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      textTransform: "capitalize",
-    },
-    stats: {
-      flexDirection: "row",
-      gap: 16,
-      paddingTop: 4,
-    },
-    stat: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-    },
-    statIcon: {
-      width: 20,
-      height: 20,
-      alignItems: "center",
+    header: { flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" },
+    symbol: {
+      width: 40,
+      height: 40,
+      borderRadius: 14,
       justifyContent: "center",
+      alignItems: "center",
     },
-    statIconText: { fontSize: 14 },
-    statLabel: {
-      fontSize: 12,
-      fontWeight: "600",
+    identity: { flexGrow: 1, flexBasis: 130, gap: 2 },
+    name: { fontWeight: "800", fontSize: 17, color: colors.text, textTransform: "capitalize" },
+    category: {
+      fontWeight: "500",
+      fontSize: 13,
       color: colors.textSecondary,
       textTransform: "capitalize",
     },
-    statValue: {
-      fontSize: 14,
-      fontWeight: "700",
+    level: {
       color: colors.text,
+      fontSize: 13,
+      fontWeight: "700",
+      backgroundColor: colors.backgroundTertiary,
+      paddingHorizontal: 9,
+      paddingVertical: 5,
+      borderRadius: 10,
     },
+    metrics: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", rowGap: 10 },
+    metric: { flexGrow: 1, flexBasis: 80, alignItems: "center", gap: 1 },
+    divider: { borderLeftWidth: 1, borderLeftColor: colors.border },
+    label: { fontWeight: "600", fontSize: 12, color: colors.textSecondary },
+    value: { fontSize: 16, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
   });

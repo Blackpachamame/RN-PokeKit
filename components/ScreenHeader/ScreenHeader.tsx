@@ -18,12 +18,14 @@ export function ScreenHeader({ title }: ScreenHeaderProps) {
   return (
     <View style={styles.header}>
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Back"
         onPress={() => router.back()}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
         <ChevronLeft size={26} color={colors.text} strokeWidth={2.5} />
       </TouchableOpacity>
 
-      <Text style={styles.title} numberOfLines={1}>
+      <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>
         {title}
       </Text>
 

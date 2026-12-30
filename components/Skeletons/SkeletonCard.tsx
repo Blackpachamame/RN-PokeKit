@@ -45,7 +45,10 @@ export const SkeletonCard = memo(() => {
             style={[styles.numberSkeleton, { opacity, backgroundColor: colors.skeleton }]}
           />
           <Animated.View
-            style={[styles.heartSkeleton, { opacity, backgroundColor: colors.skeleton }]}
+            style={[styles.actionSkeleton, { opacity, backgroundColor: colors.skeleton }]}
+          />
+          <Animated.View
+            style={[styles.actionSkeleton, { opacity, backgroundColor: colors.skeleton }]}
           />
         </View>
 
@@ -60,7 +63,7 @@ export const SkeletonCard = memo(() => {
             style={[styles.typeBadge, { opacity, backgroundColor: colors.skeleton }]}
           />
           <Animated.View
-            style={[styles.typeBadge, { opacity, width: 60, backgroundColor: colors.skeleton }]}
+            style={[styles.typeBadge, { opacity, backgroundColor: colors.skeleton }]}
           />
         </View>
       </View>
@@ -79,7 +82,8 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     borderRadius: 16,
-    paddingVertical: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     alignItems: "center",
     shadowColor: "#000",
@@ -93,6 +97,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metaRow: {
+    minHeight: 24,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -102,13 +107,14 @@ const styles = StyleSheet.create({
     height: 12,
     borderRadius: 4,
   },
-  heartSkeleton: {
+  actionSkeleton: {
     width: 14,
     height: 14,
     borderRadius: 7,
   },
   nameSkeleton: {
-    width: 130,
+    width: "70%",
+    maxWidth: 130,
     height: 20,
     borderRadius: 4,
     marginTop: 2,
@@ -124,8 +130,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   imageSkeleton: {
-    width: 90,
-    height: 90,
+    width: "30%",
+    maxWidth: 90,
+    aspectRatio: 1,
     borderRadius: 45,
     flexShrink: 0,
   },
