@@ -32,7 +32,7 @@ Se tomó como guía **AI Design Method v0.2**, citado en las [notas previas de l
 | Usuario | Definió el alcance, reservó sus preferencias iniciales, probó en teléfono, aportó marcas y ejemplos, eligió qué recuperar y aprobó el APK. |
 | Codex | Inspección del proyecto, decisiones de implementación, edición, verificaciones y registros. La primera valoración propuso una intervención localizada. |
 | ChatGPT y Claude, asistentes externos | Según el usuario, ayudaron a preparar encargos, analizar resultados y proponer soluciones. Claude también revisó código. Se desconoce el reparto exacto de hallazgos y propuestas entre asistentes. |
-| Modelos y razonamiento | Los nombres de los asistentes están confirmados. Faltan registros por intervención de las versiones exactas del modelo y de los niveles de razonamiento. No se deducen del estilo, la herramienta o la calidad del resultado. |
+| Modelos y razonamiento | Según el usuario, la configuración habitual del experimento fue GPT-6.2 Sol con razonamiento alto. Para el último ajuste del ícono de tema se recomendó usar razonamiento medio. Sin un registro detallado por intervención, no se puede confirmar qué configuración se utilizó efectivamente en cada encargo, incluido el último ajuste. |
 
 Se usaron Git, TypeScript, ESLint, React Native, Expo y sus exportaciones. Los informes documentan Playwright y Chromium, la inspección de la interfaz y del árbol de accesibilidad, datos de PokéAPI, respuestas demoradas y fallos simulados. Las comprobaciones posteriores también usaron Chromium con controles de depuración y datos de prueba. Las ilustraciones aprovecharon recursos de la app y SVG. El usuario pasó de la web móvil a APK generados con EAS. La comparación de manifiesto y archivo de bloqueo entre la base y la entrega no muestra cambios. No se estimó el tiempo humano, que carece de registro sistemático.
 
@@ -44,7 +44,11 @@ Se usaron Git, TypeScript, ESLint, React Native, Expo y sus exportaciones. Los i
 
 **Decisión.** Resolver los criterios sobre los identificadores antes de paginar, usar el mismo conjunto para lista y contador, admitir números como `#0007`, descartar respuestas obsoletas y ofrecer reintento. Se pudieron quitar tipos sin perder la búsqueda. Inicio ganó desplazamiento y un ajuste compacto. Codex decidió conservar la navegación y el lenguaje visual general.
 
-**Resultado y valoración.** El recorrido documentado comparó las cinco tandas con el índice de la API y obtuvo **94 de 94** identificadores dentro de los 1.025 de la aplicación. El total corresponde a aquella consulta. El usuario confirmó el valor de la corrección y prefirió los botones de tipo originales. Pidió recuperar también el aspecto y los textos del estado vacío, conservando las acciones. [Registro y pruebas de la ronda 1](README.md) · [Antes](antes/agua.png) · [Después](despues/agua.png) · [Última tanda](despues/ultima-pagina.png).
+**Resultado y valoración.** El recorrido documentado comparó las cinco tandas con el índice de la API y obtuvo **94 de 94** identificadores dentro de los 1.025 de la aplicación. El total corresponde a aquella consulta. En su primera evaluación, el usuario escribió:
+
+> "la verdad que solo veo un cambio en los filtros de tipos de pokemon en pokedex, un cambio innecesario y que prefiero como estaba".
+
+Al principio, el usuario no había percibido la corrección funcional de la búsqueda combinada. Cuando se la señalaron, la probó y confirmó que funcionaba y aportaba valor. Mantuvo su preferencia por los botones de tipo originales. Pidió recuperar también el aspecto y los textos del estado vacío, conservando las acciones. [Registro y pruebas de la ronda 1](README.md) · [Antes](antes/agua.png) · [Después](despues/agua.png) · [Última tanda](despues/ultima-pagina.png).
 
 ### 2 · Una dirección visual explícita
 
@@ -79,7 +83,7 @@ Primero se corrigió por separado el hilo visible a la derecha de la ilustració
 
 ### Prueba nativa · Cargas, accesos y rendimiento
 
-Tras usar un APK, el usuario describió la demora del tema, mayor al profundizar en Pokédex y perceptible en Compare. Recordó que también ocurría en la versión original y acercó dos pistas de revisión. La inspección confirmó la espera de almacenamiento y una segunda actualización para resolver el tema. La lista mantenía una ventana de diez pantallas.
+Tras usar un APK, el usuario describió la demora del tema, mayor al profundizar en Pokédex y perceptible en Compare. Recordó que también ocurría en la versión original. Según el usuario, las dos pistas técnicas surgieron de la revisión de código de Claude. Claude señaló la espera de la escritura en AsyncStorage y la cantidad de tarjetas que la lista mantenía montadas. Codex confirmó esa espera, una segunda actualización para resolver el tema y una ventana de diez pantallas en la Pokédex.
 
 En la misma etapa se atendieron dos estados de carga. Favoritos podía anunciar una lista vacía antes de terminar la lectura local. Ahora utiliza tres tarjetas de espera y el skeleton compartido representa las dos acciones y los tipos. Se mantuvieron los indicadores específicos del selector y las ilustraciones. El acceso a Compare en Pokédex y Favoritos pasó a ser solo un ícono, con nombre accesible y área de 44 × 44. El usuario pidió eliminar el disco que tapaba la luna y ocultar las aves de noche, conservando las montañas y la versión diurna del paisaje. La luna se dibujó como una figura única y se aclararon las hojas. Se incorporó la doble flecha entre Pikachu y Eevee.
 
