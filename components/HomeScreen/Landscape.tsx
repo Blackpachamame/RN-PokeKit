@@ -10,7 +10,7 @@ export function Landscape({ dark }: { dark: boolean }) {
   const field = dark ? "#246563" : "#9adb71";
 
   return (
-    <LinearGradient colors={[sky, dark ? "#c6a6ed" : "#fff7ca"]} style={StyleSheet.absoluteFill}>
+    <LinearGradient colors={[sky, dark ? "#c6a6ed" : "#fff7ca"]} style={styles.scene}>
       <Svg width="100%" height="100%" viewBox="0 0 360 270" preserveAspectRatio="none">
         {dark ? (
           <Path d="M205 10 A28 28 0 1 1 171 48 A26 26 0 0 0 205 10Z" fill="#fffbd5" />
@@ -42,7 +42,7 @@ export function Landscape({ dark }: { dark: boolean }) {
           <Path d="M0 193 Q25 162 49 192 Q74 186 96 205 Q233 221 290 190 Q311 176 327 190 Q339 168 360 167 V270 H0Z" />
         </G>
         <Path
-          d="M0 175 l17 19 -3 -29 15 20 16 -6 -6 18 30 7 M296 193 l14 -21 5 14 22 -21 -4 13 27 -29 v110 H0 V204Z"
+          d="M0 175 l17 19 -3 -29 15 20 16 -6 -6 18 30 7 M296 193 l14 -21 5 14 22 -21 -4 13 27 -29 V271 H0 V204Z"
           fill="#104337"
         />
         <Path
@@ -67,3 +67,15 @@ export function Landscape({ dark }: { dark: boolean }) {
     </LinearGradient>
   );
 }
+
+const styles = StyleSheet.create({
+  scene: {
+    position: "absolute",
+    top: -1,
+    left: -1,
+    bottom: -1,
+    right: -1,
+    // En web se componen las capas antes de recortar las esquinas redondeadas.
+    backfaceVisibility: "hidden",
+  },
+});

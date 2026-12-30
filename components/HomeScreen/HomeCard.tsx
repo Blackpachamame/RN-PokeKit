@@ -3,9 +3,11 @@ import { useTheme } from "@/context/ThemeContext";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { pokemonArtwork } from "@/services/pokeapi";
 import { PokemonListItem } from "@/types/pokemon";
+import { compareSides } from "@/utils/themes";
 import { Image } from "expo-image";
 import { ArrowLeftRight, ArrowUpRight, ChevronRight, Heart } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { Landscape } from "./Landscape";
 
 type Destination = "/pokedex" | "/favorites" | "/compare" | "/guess";
@@ -25,7 +27,9 @@ export function HomeMenu({
   const tall = height >= 780 && width < 480;
   const tileArt = [s.art, tall && { aspectRatio: 1.1 }, compact && { aspectRatio: 1.4 }];
   const tileTitle = [s.name, compact && { fontSize: 16 }];
-  const dark = useTheme().resolvedTheme === "dark";
+  const { resolvedTheme } = useTheme();
+  const sides = compareSides[resolvedTheme];
+  const dark = resolvedTheme === "dark";
   const red = dark ? "#ffa1ad" : "#d02c54";
   const ink = dark ? "#c7e0ff" : "#23479f";
 
@@ -124,12 +128,15 @@ export function HomeMenu({
             { backgroundColor: dark ? "#1e3458" : "#e6efff" },
             pressed && s.pressed,
           ]}>
-          <View
-            style={[
-              tileArt,
-              { backgroundColor: dark ? "#773e48" : "#ffbda3" },
-            ]}>
-            <View style={[s.slash, { backgroundColor: dark ? "#324886" : "#b4d5ff" }]} />
+          <View style={[tileArt, { backgroundColor: sides[0].tint }]}>
+            <Svg
+              style={StyleSheet.absoluteFill}
+              width="100%"
+              height="100%"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none">
+              <Path d="M60 0 H100 V100 H40Z" fill={sides[1].tint} />
+            </Svg>
             <Image source={pokemonArtwork(25)} style={s.first} contentFit="contain" />
             <Image source={pokemonArtwork(133)} style={s.second} contentFit="contain" />
             <View pointerEvents="none" accessible={false} style={s.compareIcon}>
@@ -153,7 +160,7 @@ const s = StyleSheet.create({
   menu: { gap: 14, paddingTop: 6, flexGrow: 1, justifyContent: "center" },
   panel: { borderRadius: 24, overflow: "hidden" },
   pressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
-  cover: { backgroundColor: "#104337", justifyContent: "flex-end" },
+  cover: { justifyContent: "flex-end" },
   trio: { width: "100%", aspectRatio: 1.86, position: "relative", marginBottom: -4 },
   left: { position: "absolute", width: "35%", height: "75%", left: "2%", bottom: "2%" },
   right: { position: "absolute", width: "39%", height: "83%", right: "1%", bottom: "2%" },
@@ -197,17 +204,8 @@ const s = StyleSheet.create({
   },
   // El recorte de la tarjeta oculta el borde suavizado del SVG en anchos fraccionarios.
   sky: { ...StyleSheet.absoluteFillObject, left: -1, right: -1, bottom: -1 },
-  slash: {
-    position: "absolute",
-    width: "90%",
-    height: "180%",
-    right: "-40%",
-    transform: [{ rotate: "18deg" }],
-  },
   compareIcon: {
     position: "absolute",
-    left: "45%",
-    marginLeft: -15,
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -215,8 +213,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  first: { position: "absolute", width: "65%", height: "86%", left: "-3%", top: "2%" },
-  second: { position: "absolute", width: "59%", height: "84%", right: "-1%", bottom: "3%" },
+  first: { position: "absolute", width: "53%", height: "88%", left: "-1%", top: "6%" },
+  second: { position: "absolute", width: "54%", height: "88%", right: "-4%", bottom: "8%" },
   mystery: { width: "72%", height: "82%" },
   question: { position: "absolute", fontWeight: "900", fontSize: 40, color: "#ffe897" },
   label: {

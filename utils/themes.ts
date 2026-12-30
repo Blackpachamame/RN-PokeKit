@@ -175,3 +175,14 @@ export const themes = {
   light: lightTheme,
   dark: darkTheme,
 } as const;
+
+export const compareSides = {
+  light: [
+    { color: "#bd4122", tint: "#ffdecd" },
+    { color: "#6340c8", tint: "#e5deff" },
+  ],
+  dark: [
+    { color: "#ffac87", tint: "#532d32" },
+    { color: "#bcaaff", tint: "#342c60" },
+  ],
+};

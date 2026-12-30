@@ -1,7 +1,9 @@
 import { useTheme } from "@/context/ThemeContext";
-import { darkTheme, lightTheme, ThemeColors } from "@/utils/themes";
+import { SPACING } from "@/utils/constants";
+import { compareSides, darkTheme, lightTheme, ThemeColors } from "@/utils/themes";
 import { StyleSheet } from "react-native";
 
+const contentInset = 18;
 const ringSize = 102;
 const ringTop = 25;
 
@@ -11,10 +13,11 @@ const createStyles = (colors: ThemeColors) =>
     content: {
       width: "100%",
       maxWidth: 580,
-      paddingHorizontal: 18,
+      paddingHorizontal: contentInset,
       alignSelf: "center",
       paddingBottom: 34,
     },
+    header: { marginHorizontal: SPACING - contentInset },
     matchup: { position: "relative", flexDirection: "row", gap: 10 },
     vs: {
       position: "absolute",
@@ -214,18 +217,12 @@ const compareTheme = {
   light: {
     colors: lightTheme,
     styles: createStyles(lightTheme),
-    sides: [
-      { color: "#bd4122", tint: "#ffdecd" },
-      { color: "#6340c8", tint: "#e5deff" },
-    ],
+    sides: compareSides.light,
   },
   dark: {
     colors: darkTheme,
     styles: createStyles(darkTheme),
-    sides: [
-      { color: "#ffac87", tint: "#532d32" },
-      { color: "#bcaaff", tint: "#342c60" },
-    ],
+    sides: compareSides.dark,
   },
 };
 

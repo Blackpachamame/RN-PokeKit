@@ -77,7 +77,9 @@ export default function CompareScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Compare" />
+        <View style={styles.header}>
+          <ScreenHeader title="Compare" />
+        </View>
         <View style={styles.matchup}>
           <PokemonSelector
             side="A"
