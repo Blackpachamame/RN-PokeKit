@@ -4,7 +4,7 @@ import { useThemeColors } from "@/hooks/useThemedStyles";
 import { pokemonArtwork } from "@/services/pokeapi";
 import { PokemonListItem } from "@/types/pokemon";
 import { Image } from "expo-image";
-import { ArrowUpRight, ChevronRight, Heart } from "lucide-react-native";
+import { ArrowLeftRight, ArrowUpRight, ChevronRight, Heart } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Landscape } from "./Landscape";
 
@@ -132,6 +132,9 @@ export function HomeMenu({
             <View style={[s.slash, { backgroundColor: dark ? "#324886" : "#b4d5ff" }]} />
             <Image source={pokemonArtwork(25)} style={s.first} contentFit="contain" />
             <Image source={pokemonArtwork(133)} style={s.second} contentFit="contain" />
+            <View pointerEvents="none" accessible={false} style={s.compareIcon}>
+              <ArrowLeftRight color="#fff" size={19} strokeWidth={2.5} />
+            </View>
           </View>
           <View style={[s.label, compact && { padding: 9, minHeight: 64 }]}>
             <View style={s.copy}>
@@ -200,6 +203,17 @@ const s = StyleSheet.create({
     height: "180%",
     right: "-40%",
     transform: [{ rotate: "18deg" }],
+  },
+  compareIcon: {
+    position: "absolute",
+    left: "45%",
+    marginLeft: -15,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#142340",
+    alignItems: "center",
+    justifyContent: "center",
   },
   first: { position: "absolute", width: "65%", height: "86%", left: "-3%", top: "2%" },
   second: { position: "absolute", width: "59%", height: "84%", right: "-1%", bottom: "3%" },

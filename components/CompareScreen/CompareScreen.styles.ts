@@ -1,19 +1,11 @@
 import { useTheme } from "@/context/ThemeContext";
-import { ThemeColors } from "@/utils/themes";
+import { darkTheme, lightTheme, ThemeColors } from "@/utils/themes";
 import { StyleSheet } from "react-native";
-
-export function useSides() {
-  const dark = useTheme().resolvedTheme === "dark";
-  return [
-    { color: dark ? "#ffac87" : "#bd4122", tint: dark ? "#532d32" : "#ffdecd" },
-    { color: dark ? "#bcaaff" : "#6340c8", tint: dark ? "#342c60" : "#e5deff" },
-  ];
-}
 
 const ringSize = 102;
 const ringTop = 25;
 
-export const createStyles = (colors: ThemeColors) =>
+const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.background },
     content: {
@@ -217,3 +209,26 @@ export const createStyles = (colors: ThemeColors) =>
       justifyContent: "center",
     },
   });
+
+const compareTheme = {
+  light: {
+    colors: lightTheme,
+    styles: createStyles(lightTheme),
+    sides: [
+      { color: "#bd4122", tint: "#ffdecd" },
+      { color: "#6340c8", tint: "#e5deff" },
+    ],
+  },
+  dark: {
+    colors: darkTheme,
+    styles: createStyles(darkTheme),
+    sides: [
+      { color: "#ffac87", tint: "#532d32" },
+      { color: "#bcaaff", tint: "#342c60" },
+    ],
+  },
+};
+
+export function useCompareTheme() {
+  return compareTheme[useTheme().resolvedTheme];
+}

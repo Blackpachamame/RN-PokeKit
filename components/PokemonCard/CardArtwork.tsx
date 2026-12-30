@@ -5,8 +5,17 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { styles } from "./styles";
 
-export function CardArtwork({ uri, onError }: { uri?: string; onError: () => void }) {
+function UnavailableArtwork() {
   const colors = useThemeColors();
+  return (
+    <View style={styles.unavailable}>
+      <ImageOff size={26} color={colors.text} />
+      <Text style={[styles.message, { color: colors.text }]}>No image</Text>
+    </View>
+  );
+}
+
+export function CardArtwork({ uri, onError }: { uri?: string; onError: () => void }) {
   const progress = useSharedValue(0);
   const placeholder = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
   const illustration = useAnimatedStyle(() => ({ opacity: progress.value }));
@@ -14,10 +23,7 @@ export function CardArtwork({ uri, onError }: { uri?: string; onError: () => voi
   return (
     <View style={styles.artwork}>
       {!uri ? (
-        <View style={styles.unavailable}>
-          <ImageOff size={26} color={colors.text} />
-          <Text style={[styles.message, { color: colors.text }]}>No image</Text>
-        </View>
+        <UnavailableArtwork />
       ) : (
         <>
           <Animated.View accessible={false} style={[ball.shell, placeholder]}>

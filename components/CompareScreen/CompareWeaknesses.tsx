@@ -1,14 +1,12 @@
 import { ComparePokemon } from "@/hooks/useCompare";
-import { useThemeColors } from "@/hooks/useThemedStyles";
 import { pokemonTypeColors } from "@/utils/pokemonColors";
 import { pokemonTypeIcons } from "@/utils/pokemonTypeIcons";
 import { Text, View } from "react-native";
-import { createStyles, useSides } from "./CompareScreen.styles";
+import { useCompareTheme } from "./CompareScreen.styles";
 
 export function TypeLabel({ name, iconOnly = false }: { name: string; iconOnly?: boolean }) {
-  const colors = useThemeColors();
+  const { styles } = useCompareTheme();
   const Icon = pokemonTypeIcons[name];
-  const styles = createStyles(colors);
   const icon = (
     <View
       accessible={iconOnly}
@@ -35,9 +33,7 @@ export function CompareWeaknesses({
   pokemonA: ComparePokemon;
   pokemonB: ComparePokemon;
 }) {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const sides = useSides();
+  const { styles, sides } = useCompareTheme();
   const shared = pokemonA.weaknesses.filter((type) => pokemonB.weaknesses.includes(type));
   return (
     <View style={styles.weaknessSection}>

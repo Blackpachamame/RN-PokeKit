@@ -59,7 +59,7 @@ export default function PokedexScreen() {
     <SafeAreaView style={styles.container} edges={["top"]}>
       <FlatList
         ref={listRef}
-        scrollEventThrottle={64}
+        scrollEventThrottle={16}
         onScroll={({ nativeEvent }) => {
           const y = nativeEvent.contentOffset.y;
           setShowReturn(headerHeight.current > 0 && y >= headerHeight.current);
@@ -123,7 +123,9 @@ export default function PokedexScreen() {
         }
         removeClippedSubviews
         maxToRenderPerBatch={10}
-        windowSize={10}
+        initialNumToRender={8}
+        windowSize={8}
+        updateCellsBatchingPeriod={16}
         keyboardShouldPersistTaps="handled"
       />
       {showReturn && dataToRender.length > 0 && (

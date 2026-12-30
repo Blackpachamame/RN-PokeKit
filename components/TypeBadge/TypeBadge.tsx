@@ -23,30 +23,30 @@ type ChipProps = BaseProps & {
 type Props = BadgeProps | ChipProps;
 
 export function TypeBadge(props: Props) {
+  if (props.variant === "chip") return <TypeChip {...props} />;
+
+  const { type, extend = false } = props;
+  const IconComponent = pokemonTypeIcons[type];
+  const color = pokemonTypeColors[type] ?? "#ccc";
+  return (
+    <View
+      accessible={!extend}
+      accessibilityRole={extend ? undefined : "image"}
+      accessibilityLabel={extend ? undefined : type}
+      style={styles.badgeContainer}>
+      <View style={[styles.badgeIconWrapper, { backgroundColor: color }]}>
+        {IconComponent && <IconComponent width={14} height={14} fill="#fff" color="#fff" />}
+      </View>
+      {extend && <Text style={styles.badgeText}>{type}</Text>}
+    </View>
+  );
+}
+
+function TypeChip({ type, selected = false, onPress }: ChipProps) {
   const colors = useThemeColors();
-  const { type, variant } = props;
   const IconComponent = pokemonTypeIcons[type];
   const color = pokemonTypeColors[type] ?? "#ccc";
 
-  // Variant: Badge (para cards)
-  if (variant === "badge") {
-    const { extend = false } = props;
-    return (
-      <View
-        accessible={!extend}
-        accessibilityRole={extend ? undefined : "image"}
-        accessibilityLabel={extend ? undefined : type}
-        style={styles.badgeContainer}>
-        <View style={[styles.badgeIconWrapper, { backgroundColor: color }]}>
-          {IconComponent && <IconComponent width={14} height={14} fill="#fff" color="#fff" />}
-        </View>
-        {extend && <Text style={styles.badgeText}>{type}</Text>}
-      </View>
-    );
-  }
-
-  // Variant: Chip (para filtros)
-  const { selected = false, onPress } = props;
   const Wrapper = onPress ? Pressable : View;
 
   return (

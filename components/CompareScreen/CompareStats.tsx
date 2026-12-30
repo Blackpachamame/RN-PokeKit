@@ -1,10 +1,9 @@
 import { axes, point, polygon } from "@/utils/statChart";
 import { ComparePokemon } from "@/hooks/useCompare";
-import { useThemeColors } from "@/hooks/useThemedStyles";
 import { useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Line, Polygon, Rect } from "react-native-svg";
-import { createStyles, useSides } from "./CompareScreen.styles";
+import { useCompareTheme } from "./CompareScreen.styles";
 
 function getValues(pokemon: ComparePokemon) {
   return axes.map(([name]) => pokemon.stats.find((stat) => stat.name === name)?.value);
@@ -16,9 +15,7 @@ interface CompareStatsProps {
 }
 
 export function CompareStats({ pokemonA, pokemonB }: CompareStatsProps) {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const sides = useSides();
+  const { colors, styles, sides } = useCompareTheme();
   const { width, fontScale } = useWindowDimensions();
   const [table, setTable] = useState(false);
   const a = getValues(pokemonA);

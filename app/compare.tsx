@@ -1,13 +1,12 @@
 import type { PokemonListIndex } from "@/types/pokemon";
 import { useLocalSearchParams } from "expo-router";
 import { useFavorites } from "@/context/FavoritesContext";
-import { createStyles, useSides } from "@/components/CompareScreen/CompareScreen.styles";
+import { useCompareTheme } from "@/components/CompareScreen/CompareScreen.styles";
 import { CompareStats } from "@/components/CompareScreen/CompareStats";
 import { CompareWeaknesses } from "@/components/CompareScreen/CompareWeaknesses";
 import { PokemonSelector } from "@/components/CompareScreen/PokemonSelector";
 import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { CompareSlot, useCompare } from "@/hooks/useCompare";
-import { useThemeColors } from "@/hooks/useThemedStyles";
 import { pokemonArtwork } from "@/services/pokeapi";
 import { Image } from "expo-image";
 import { ChevronRight } from "lucide-react-native";
@@ -31,9 +30,7 @@ const pairs = [
 ];
 
 export default function CompareScreen() {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const sides = useSides();
+  const { colors, styles, sides } = useCompareTheme();
   const { first } = useLocalSearchParams<{ first?: string }>();
   const id = Number(first);
   const initialId = Number.isSafeInteger(id) && id > 0 && id <= 1025 ? id : null;

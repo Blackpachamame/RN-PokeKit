@@ -12,9 +12,14 @@ export function Landscape({ dark }: { dark: boolean }) {
   return (
     <LinearGradient colors={[sky, dark ? "#c6a6ed" : "#fff7ca"]} style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%" viewBox="0 0 360 270" preserveAspectRatio="none">
-        <Circle cx="255" cy="78" r="62" fill="#fffde8" opacity=".23" />
-        <Circle cx="255" cy="78" r="47" fill="#fffbd5" />
-        {dark && <Circle cx="236" cy="62" r="42" fill="#49568e" />}
+        {dark ? (
+          <Path d="M205 10 A28 28 0 1 1 171 48 A26 26 0 0 0 205 10Z" fill="#fffbd5" />
+        ) : (
+          <>
+            <Circle cx="255" cy="78" r="62" fill="#fffde8" opacity=".23" />
+            <Circle cx="255" cy="78" r="47" fill="#fffbd5" />
+          </>
+        )}
         <G fill={cloud}>
           <Path d="M-5 61 Q12 44 34 51 C42 19 83 21 89 49 Q111 48 122 61Z" />
           <Path d="M115 79 Q128 70 143 71 Q151 50 171 69 Q189 66 201 79Z" />
@@ -42,15 +47,17 @@ export function Landscape({ dark }: { dark: boolean }) {
         />
         <Path
           d="M25 155 q-9 -11 -19 -5 7 10 19 5 M330 67 q14 -17 21 -9 -4 12 -21 9 M130 37 q-15 1 -16 -9 15 -1 16 9"
-          fill="#327962"
+          fill={dark ? "#8ad4ba" : "#327962"}
         />
-        <Path
-          d="M212 25 q6 0 9 5 2 -7 10 -8 M190 37 q4 1 6 4 3 -5 7 -4"
-          fill="none"
-          stroke="#36527c"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+        {!dark && (
+          <Path
+            d="M212 25 q6 0 9 5 2 -7 10 -8 M190 37 q4 1 6 4 3 -5 7 -4"
+            fill="none"
+            stroke="#36527c"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        )}
       </Svg>
       <LinearGradient
         style={StyleSheet.absoluteFill}

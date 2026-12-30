@@ -81,7 +81,7 @@ const PokemonCard = memo(({ pokemon }: Props) => {
             strokeWidth={2.5}
           />
         </Pressable>
-        <CompareButton id={pokemon.id} name={pokemon.name} color={colors.text} />
+        <CompareButton id={pokemon.id} name={pokemon.name} color={colors.text} compact />
       </View>
     </View>
   );

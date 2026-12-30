@@ -1,12 +1,11 @@
 import { PokemonName } from "@/components/PokemonHeader/PokemonName";
 import type { useCompare } from "@/hooks/useCompare";
-import { useThemeColors } from "@/hooks/useThemedStyles";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Search, X } from "lucide-react-native";
 import { useRef } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
-import { createStyles } from "./CompareScreen.styles";
+import { useCompareTheme } from "./CompareScreen.styles";
 import { TypeLabel } from "./CompareWeaknesses";
 
 type Slot = ReturnType<typeof useCompare>["a"];
@@ -26,8 +25,7 @@ export function PokemonSelector({
   active: boolean;
   focus: () => void;
 }) {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
+  const { colors, styles } = useCompareTheme();
   const input = useRef<TextInput>(null);
   const { pokemon, loading, query, clear, setQuery, error } = slot;
   const title = "Search Pokémon " + side;

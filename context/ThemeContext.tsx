@@ -1,6 +1,16 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
-import { useColorScheme } from "react-native";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Appearance } from "react-native";
 
 type Theme = "light" | "dark" | "auto";
 type ResolvedTheme = "light" | "dark";
@@ -16,51 +26,66 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = "@pokekit_theme";
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const systemColorScheme = useColorScheme();
-  const [theme, setThemeState] = useState<Theme>("auto");
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+function subscribeToSystemTheme(onChange: () => void) {
+  const subscription = Appearance.addChangeListener(onChange);
+  return () => subscription.remove();
+}
 
-  // Cargar tema guardado al inicio
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  // El primer render web debe coincidir con el HTML de Expo.
+  const systemColorScheme = useSyncExternalStore(
+    subscribeToSystemTheme,
+    Appearance.getColorScheme,
+    () => "light",
+  );
+  const [theme, setThemeState] = useState<Theme>("auto");
+  const userSelected = useRef(false);
+  const systemTheme = systemColorScheme === "dark" ? "dark" : "light";
+  const resolvedTheme: ResolvedTheme = theme === "auto" ? systemTheme : theme;
+
   useEffect(() => {
+    async function loadTheme() {
+      try {
+        const saved = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+        // La lectura inicial puede terminar luego del primer toque.
+        if (!userSelected.current && (saved === "light" || saved === "dark" || saved === "auto")) {
+          setThemeState(saved);
+        }
+      } catch (error) {
+        console.error("Error loading theme:", error);
+      }
+    }
+
     loadTheme();
   }, []);
 
-  // Resolver tema cuando cambia la preferencia o el sistema
+  const setTheme = useCallback((next: Theme) => {
+    userSelected.current = true;
+    setThemeState(next);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    userSelected.current = true;
+    setThemeState((current) => {
+      const active = current === "auto" ? systemTheme : current;
+      return active === "light" ? "dark" : "light";
+    });
+  }, [systemTheme]);
+
+  // La escritura se inicia una vez aplicado el tema.
   useEffect(() => {
-    const resolved: ResolvedTheme =
-      theme === "auto" ? (systemColorScheme === "dark" ? "dark" : "light") : theme;
-    setResolvedTheme(resolved);
-  }, [theme, systemColorScheme]);
-
-  const loadTheme = async () => {
-    try {
-      const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "auto") {
-        setThemeState(savedTheme);
-      }
-    } catch (error) {
-      console.error("Error loading theme:", error);
-    }
-  };
-
-  const setTheme = async (newTheme: Theme) => {
-    try {
-      await AsyncStorage.setItem(THEME_STORAGE_KEY, newTheme);
-      setThemeState(newTheme);
-    } catch (error) {
+    if (!userSelected.current) return;
+    AsyncStorage.setItem(THEME_STORAGE_KEY, theme).catch((error) => {
       console.error("Error saving theme:", error);
-    }
-  };
+    });
+  }, [theme]);
 
-  const toggleTheme = () => {
-    const newTheme: Theme = resolvedTheme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-  };
-
-  return (
-    <ThemeContext value={{ theme, resolvedTheme, setTheme, toggleTheme }}>{children}</ThemeContext>
+  const value = useMemo(
+    () => ({ theme, resolvedTheme, setTheme, toggleTheme }),
+    [theme, resolvedTheme, setTheme, toggleTheme],
   );
+
+  return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
 export function useTheme() {
