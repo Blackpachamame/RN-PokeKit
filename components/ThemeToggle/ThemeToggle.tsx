@@ -2,25 +2,33 @@ import { useTheme } from "@/context/ThemeContext";
 import { useThemeColors } from "@/hooks/useThemedStyles";
 import { Moon, Sun } from "lucide-react-native";
 import { Pressable, StyleSheet } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 
 export function ThemeToggle() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const colors = useThemeColors();
   const isDark = resolvedTheme === "dark";
 
-  const sunRotation = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
+  const rotation = useSharedValue(0);
 
   const handlePress = () => {
-    if (isDark) {
-      sunRotation.value = -180;
-      sunRotation.value = withSpring(0);
+    if (!reducedMotion) {
+      cancelAnimation(rotation);
+      rotation.value = -360;
+      rotation.value = withSpring(0);
     }
     toggleTheme();
   };
 
-  const sunStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${sunRotation.value}deg` }],
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
   return (
@@ -29,13 +37,13 @@ export function ThemeToggle() {
       accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"}
       onPress={handlePress}
       style={[styles.button, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      {isDark ? (
-        <Moon size={20} color={colors.text} fill={colors.text} />
-      ) : (
-        <Animated.View style={sunStyle}>
+      <Animated.View style={iconStyle}>
+        {isDark ? (
+          <Moon size={20} color={colors.text} fill={colors.text} />
+        ) : (
           <Sun size={20} color={colors.text} />
-        </Animated.View>
-      )}
+        )}
+      </Animated.View>
     </Pressable>
   );
 }
